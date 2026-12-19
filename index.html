@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中国品牌电动车海外主要市场季度销量走势（2024–2026）· 按市场 / 按品牌 / 按车厂集团</title>
-  <meta name="description" content="2024 Q1 – 2026 Q4E 过去三年中国品牌电动车（BEV+PHEV）在海外12大主要细分市场、16个独立品牌（如MG、BYD、Omoda/Jaecoo等）及9大车厂集团（如上汽集团SAIC、比亚迪、奇瑞、吉利、广汽等）的季度销量走势面积图交互看板。" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><path d='M5 23 L11 17 L16 19 L22 10 L27 8 L27 25 L5 25 Z' fill='white' opacity='0.9'/></svg>" />
+  <title>中国品牌电动车海外主要市场季度销量走势（2024–2026）· 按市场 / 按品牌 / 按车厂 / 中外对比</title>
+  <meta name="description" content="2024 Q1 – 2026 Q4E 过去三年中国品牌电动车（BEV+PHEV）在海外12大主要细分市场、16个独立品牌、9大中国车厂集团的季度销量走势面积图，支持一键切换「中国品牌合计（红色）vs 外资/本土具体品牌车厂」全市场对比。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ef4444'/><path d='M5 23 L11 17 L16 19 L22 10 L27 8 L27 25 L5 25 Z' fill='white' opacity='0.92'/></svg>" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -17,6 +17,9 @@
       --muted: #64748b;
       --primary: #0284c7;
       --primary-fg: #ffffff;
+      --cn-red: #ef4444;
+      --cn-red-bg: rgba(239, 68, 68, 0.10);
+      --cn-red-border: rgba(239, 68, 68, 0.45);
       --secondary: #e2e8f0;
       --secondary-fg: #334155;
       --success: #059669;
@@ -36,6 +39,9 @@
       --muted: #94a3b8;
       --primary: #38bdf8;
       --primary-fg: #082f49;
+      --cn-red: #f87171;
+      --cn-red-bg: rgba(239, 68, 68, 0.14);
+      --cn-red-border: rgba(248, 113, 113, 0.45);
       --secondary: #1e293b;
       --secondary-fg: #cbd5e1;
       --success: #34d399;
@@ -47,14 +53,9 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--fg);
+      margin: 0; padding: 0; background: var(--bg); color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
+      font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
     }
     .container { max-width: 1320px; margin: 0 auto; padding: 20px 16px 40px; }
     @media (min-width: 640px) { .container { padding: 28px 24px 48px; } }
@@ -74,9 +75,9 @@
     .badge-accent { background: var(--secondary); color: var(--secondary-fg); }
     h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
     @media (min-width: 640px) { h1 { font-size: 26px; } }
-    .subtitle { margin: 0; font-size: 13px; color: var(--muted); max-width: 920px; }
+    .subtitle { margin: 0; font-size: 13px; color: var(--muted); max-width: 940px; }
 
-    /* Theme toggle & primary nav */
+    /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
@@ -84,8 +85,43 @@
       cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
     }
     .btn:hover { border-color: var(--primary); }
-    .btn[data-active="true"] {
-      background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+    .btn[data-active="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    /* Prominent Chinese vs Other Brands Toggle Banner */
+    .compare-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: var(--card); box-shadow: var(--shadow); cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .compare-banner[data-on="true"] {
+      border-color: var(--cn-red-border);
+      background: var(--cn-red-bg);
+    }
+    .compare-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .red-beacon {
+      width: 12px; height: 12px; border-radius: 999px; background: #ef4444; flex-shrink: 0;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.22);
+    }
+    .compare-title { font-size: 14px; font-weight: 700; color: var(--fg); }
+    .compare-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .switch-wrap { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .switch-state-label { font-size: 12px; font-weight: 700; }
+    .switch-pill {
+      position: relative; width: 46px; height: 26px; border-radius: 999px;
+      background: var(--secondary); border: 1px solid var(--border);
+      transition: background 0.18s ease, border-color 0.18s ease; flex-shrink: 0;
+    }
+    .switch-pill::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 20px; height: 20px; border-radius: 999px; background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.28); transition: transform 0.18s ease;
+    }
+    .compare-banner[data-on="true"] .switch-pill {
+      background: #ef4444; border-color: #dc2626;
+    }
+    .compare-banner[data-on="true"] .switch-pill::after {
+      transform: translateX(20px);
     }
 
     /* Main 3-View Tabs */
@@ -102,11 +138,9 @@
       transition: all 0.15s ease;
     }
     .view-tab:hover { background: var(--card-subtle); }
-    .view-tab[data-active="true"] {
-      background: var(--primary); color: var(--primary-fg);
-    }
+    .view-tab[data-active="true"] { background: var(--primary); color: var(--primary-fg); }
     .view-tab-title { font-size: 14px; font-weight: 700; }
-    .view-tab-sub { font-size: 12px; opacity: 0.82; }
+    .view-tab-sub { font-size: 12px; opacity: 0.84; }
     .view-tab:not([data-active="true"]) .view-tab-sub { color: var(--muted); opacity: 1; }
 
     /* KPI Strip */
@@ -123,8 +157,8 @@
     .kpi-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .text-success { color: var(--success); }
     .text-warning { color: var(--warning); }
+    .text-cn-red { color: var(--cn-red); }
     .text-muted { color: var(--muted); }
-    .text-link { color: var(--link); }
     .tabular { font-variant-numeric: tabular-nums; }
 
     /* Controls panel */
@@ -132,13 +166,8 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow);
     }
-    .controls-top {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .filter-strip {
-      display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px;
-      scrollbar-width: none;
-    }
+    .controls-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .filter-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .filter-strip::-webkit-scrollbar { display: none; }
     .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .seg-group {
@@ -161,7 +190,7 @@
       gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-subtle);
       font-size: 12px; color: var(--muted);
     }
-    .legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+    .legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; color: var(--fg); font-weight: 500; }
     .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
 
@@ -180,6 +209,10 @@
       border-radius: 14px; padding: 16px; box-shadow: var(--shadow);
       display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
+    .chart-card.cn-highlight {
+      border-color: var(--cn-red-border);
+      box-shadow: 0 0 0 1px var(--cn-red-border), var(--shadow);
+    }
     .card-hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     .card-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .card-title { margin: 0; font-size: 16px; font-weight: 700; }
@@ -187,6 +220,7 @@
       font-size: 12px; padding: 2px 8px; border-radius: 999px;
       background: var(--secondary); color: var(--secondary-fg); font-weight: 500;
     }
+    .pill-red { background: var(--cn-red-bg); color: var(--cn-red); border: 1px solid var(--cn-red-border); font-weight: 700; }
     .card-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .card-stat { text-align: right; flex-shrink: 0; }
     .card-stat-main { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -203,7 +237,7 @@
 
     /* Floating Tooltip */
     .tooltip-box {
-      position: absolute; top: 6px; z-index: 25; max-width: 265px; min-width: 195px;
+      position: absolute; top: 6px; z-index: 25; max-width: 280px; min-width: 205px;
       background: var(--tooltip-bg); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px 12px; font-size: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
@@ -266,31 +300,46 @@
           <div class="badges">
             <span class="badge badge-accent">2024 Q1 – 2026 Q4E · 过去三年（12个季度）</span>
             <span class="badge">12 个海外细分市场</span>
-            <span class="badge">16 个独立品牌（含 MG、BYD 等）</span>
-            <span class="badge">9 大车厂集团（含上汽、广汽、奇瑞、吉利等）</span>
+            <span class="badge">16 个中国独立品牌 · 9 大中国车厂</span>
+            <span class="badge">含非中国主流外资/本土车厂对比</span>
           </div>
           <h1>中国品牌电动车海外主要市场季度销量走势</h1>
           <p class="subtitle">
-            全口径统一对账三维数据看板：支持在「<strong>按海外市场</strong>（12 张独立市场面积图）」、「<strong>按独立品牌</strong>（16 张独立品牌面积图，如 MG 单独成图）」与「<strong>按车厂集团</strong>（9 张独立车厂面积图，如上汽集团 SAIC、广汽集团 GAC、比亚迪集团等）」三大视角间自由切换。单位：千辆（k），2026 Q4E 基于 10–11 月实绩推算。
+            全口径统一对账三维看板：支持查看中国品牌内部「<strong>按海外市场</strong> / <strong>按独立品牌</strong> / <strong>按车厂集团</strong>」细分走势，并可一键开启下方开关，将<strong>所有中国品牌合并为红色</strong>与各市场<strong>非中国品牌/车厂（大众、特斯拉、Stellantis、宝马、现代起亚、奔驰、雷诺、丰田、Togg 等）</strong>同图对比。
           </p>
         </div>
         <button id="theme-toggle" class="btn" title="切换深色/浅色主题">🌙 切换深色</button>
       </div>
     </header>
 
+    <!-- Prominent Toggle: Chinese Brands (Red) vs Other Brands/OEMs -->
+    <div id="compare-toggle-bar" class="compare-banner" role="switch" aria-checked="false" tabindex="0" data-on="false">
+      <div class="compare-left">
+        <span class="red-beacon" aria-hidden="true"></span>
+        <div>
+          <div class="compare-title">显示「中国品牌合计（红色）」vs「其他品牌 / 车厂」全市场销量对比</div>
+          <div class="compare-desc">开启后：所有中国品牌合并以醒目红色显示，其余外资及本土品牌/车厂（大众集团、特斯拉、Stellantis、宝马、现代起亚、奔驰、雷诺-日产、丰田、通用/福特、Togg、VinFast 等）显示具体名字。</div>
+        </div>
+      </div>
+      <div class="switch-wrap">
+        <span id="compare-state-text" class="switch-state-label text-muted">仅看中国品牌</span>
+        <span class="switch-pill" aria-hidden="true"></span>
+      </div>
+    </div>
+
     <!-- Main 3-View Switcher -->
     <nav class="view-switcher" aria-label="核心分析视角">
       <button class="view-tab" data-view="market" data-active="true">
         <span class="view-tab-title">1. 按海外市场（12 张独立图）</span>
-        <span class="view-tab-sub">欧5区 / 东盟2区 / 拉美2区 / 澳新 / 中东欧亚 · 支持按车厂/品牌/动力堆叠</span>
+        <span class="view-tab-sub" id="tab-sub-market">欧5区 / 东盟2区 / 拉美2区 / 澳新 / 中东欧亚 · 支持按车厂/品牌/动力堆叠</span>
       </button>
       <button class="view-tab" data-view="brand" data-active="false">
         <span class="view-tab-title">2. 按独立品牌（16 张独立图）</span>
-        <span class="view-tab-sub">BYD、MG、Omoda/Jaecoo、吉利、零跑、广汽埃安、五菱、小鹏等逐一独立成图</span>
+        <span class="view-tab-sub">BYD、MG、Omoda/Jaecoo、吉利、零跑、广汽埃安、五菱、小鹏等中国品牌独立成图</span>
       </button>
       <button class="view-tab" data-view="oem" data-active="false">
-        <span class="view-tab-title">3. 按车厂集团（9 张独立图）</span>
-        <span class="view-tab-sub">比亚迪、上汽 SAIC、奇瑞、吉利控股、长城、零跑、广汽 GAC、长安等集团视角</span>
+        <span class="view-tab-title" id="tab-title-oem">3. 按车厂集团（9 张独立图）</span>
+        <span class="view-tab-sub" id="tab-sub-oem">比亚迪、上汽 SAIC、奇瑞、吉利控股、长城、零跑、广汽 GAC、长安等集团视角</span>
       </button>
     </nav>
 
@@ -305,7 +354,7 @@
       </div>
       <div class="legend-bar">
         <div class="legend-items" id="legend-items"></div>
-        <div>悬停或点击节点查看季度明细 · 虚线区间为 2026 Q4E 推算 · 单位：千辆（k）</div>
+        <div id="legend-hint">悬停或点击节点查看季度明细 · 虚线区间为 2026 Q4E 推算 · 单位：千辆（k）</div>
       </div>
     </section>
 
@@ -314,30 +363,33 @@
 
     <!-- Methodology & Sources -->
     <footer class="card space-y-2">
-      <div style="font-size:14px; font-weight:700;">数据口径、三维对账逻辑与参考来源</div>
+      <div style="font-size:14px; font-weight:700;">数据口径、中外对比规则与参考来源</div>
       <div class="footer-grid">
         <div>
-          <p><strong>统计范围与三维一致：</strong>覆盖中国自主品牌及中资控股主力新能源品牌（BEV 纯电 + PHEV/EREV 插混增程乘用车，不含特斯拉上海及外资合资反销）。全站基于同一份「12 海外市场 × 16 独立品牌 × 12 季度」三维矩阵动态聚合，确保按市场、按品牌、按车厂集团三大视角的任意季度与年度汇总数值完全一致。</p>
-          <p><strong>车厂集团与子品牌归属：</strong>上汽集团（SAIC）= 名爵 MG + 五菱/宝骏 + 大通/智己；比亚迪集团 = 比亚迪 + 腾势；奇瑞集团 = Omoda &amp; Jaecoo + 奇瑞/捷途；吉利控股 = 吉利/银河 + 极氪/领克 + 极星；广汽集团（GAC）= 广汽埃安/昊铂；长安汽车 = 深蓝/启源/阿维塔；长城汽车 = 欧拉/哈弗/坦克；零跑汽车 = 零跑（Stellantis合资）；小鹏及其他新势力 = 小鹏 + 哪吒/蔚来/理想/岚图等。</p>
+          <p><strong>中外对比口径：</strong>开启「中国品牌 vs 其他品牌/车厂」开关后，所有中国自主及中资控股主力新能源品牌（比亚迪、MG、奇瑞/Omoda/Jaecoo、吉利/极星/领克/极氪、长城、零跑、广汽埃安、长安深蓝、五菱、小鹏等）合并为单一红色序列「<strong>中国品牌合计</strong>」，与同市场内非中国品牌/车厂的纯电（BEV）+ 插混（PHEV）乘用车销量进行全市场对账比较。</p>
+          <p><strong>中国车厂与子品牌归属：</strong>上汽集团（SAIC）= 名爵 MG + 五菱/宝骏 + 大通/智己；比亚迪集团 = 比亚迪 + 腾势；奇瑞集团 = Omoda &amp; Jaecoo + 奇瑞/捷途；吉利控股 = 吉利/银河 + 极氪/领克 + 极星；广汽集团（GAC）= 广汽埃安/昊铂；长安汽车 = 深蓝/启源/阿维塔；长城汽车 = 欧拉/哈弗/坦克；零跑汽车 = 零跑（Stellantis合资，归入中国阵营、不重复计入 Stellantis）。</p>
         </div>
         <div>
-          <p><strong>权威基准来源：</strong>IEA（<em>Global EV Outlook 2026</em> 及 2026 年 7 月季报）、中汽协（CAAM）、乘联会（CPCA/CADA）、JATO Dynamics（2026 年 12 月欧洲报告）、Dataforce、英国 SMMT、德国 KBA、泰国陆路交通厅 DLT/JETRO、巴西 ABVE/Bright Consulting、印尼 GAIKINDO、澳大利亚 FCAI/EVC、墨西哥 INEGI/EMA 及以色列交通部。</p>
-          <p><strong>季度推算说明：</strong>各市场与主力品牌/车厂的年度及阶段总量严格锚定公开实绩；对于部分未公开逐季品牌细分的新兴市场，结合关税切换节点（欧盟 24 年 10 月反补贴税、巴西分阶段提税、墨西哥 26 年初 50% 关税、泰国 EV3.5）与海外工厂投产节奏进行季度拆分建模，2026 Q4E 基于 10–11 月实绩推算。</p>
+          <p><strong>权威基准来源：</strong>IEA（<em>Global EV Outlook 2026</em> 及 2026 年 7 月季报）、中汽协（CAAM）、乘联会（CPCA/CADA）、JATO Dynamics（2026 年 12 月欧洲报告）、Dataforce、ACEA、英国 SMMT、德国 KBA、泰国 DLT/JETRO、巴西 ABVE/Bright、印尼 GAIKINDO、澳大利亚 FCAI/EVC、墨西哥 INEGI/EMA 及土耳其 ODMD/以色列交通部。</p>
+          <p><strong>季度推算说明：</strong>各市场总电动车销量、中国品牌占比及主要外资车厂年度/阶段体量严格锚定公开实绩；对于部分未公开逐季品牌细分的区域，结合关税与政策节点（欧盟反补贴税、巴西/墨西哥关税、泰国 EV3.5）及海外工厂爬坡节奏进行季度拆分建模，2026 Q4E 基于 10–11 月实绩推算。</p>
         </div>
       </div>
     </footer>
   </div>
 
   <script>
-    const RAW = {"quarters":["24Q1","24Q2","24Q3","24Q4","25Q1","25Q2","25Q3","25Q4","26Q1","26Q2","26Q3","26Q4E"],"oems":[{"id":"byd_grp","name":"比亚迪集团","en":"BYD Group","color":"#0ea5e9","desc":"海外新能源绝对领军者，纯电+DM-i插混双轮驱动，巴西/泰国/乌兹别克/匈牙利本土工厂加速放量。"},{"id":"saic_grp","name":"上汽集团","en":"SAIC Motor","color":"#10b981","desc":"旗下 MG 连续多年蝉联欧洲中国品牌销冠，叠加五菱在印尼/东盟与大通/智己布局，海外体系最为成熟。"},{"id":"chery_grp","name":"奇瑞集团","en":"Chery Group","color":"#f59e0b","desc":"2025–2026年凭借 Omoda & Jaecoo 的 SHS 超混与纯电在英/西/泰/印尼实现爆发式反超。"},{"id":"geely_grp","name":"吉利控股","en":"Geely Holding","color":"#8b5cf6","desc":"多品牌矩阵出海：吉利银河/EX5 在澳/墨/东盟飙升，极星、极氪、领克稳扎欧洲与中东中高端市场。"},{"id":"gwm_grp","name":"长城汽车","en":"GWM","color":"#ec4899","desc":"巴西与泰国本地工厂支撑，哈弗/坦克插混与欧拉纯电在拉美、澳新、东盟及独联体均衡发力。"},{"id":"leap_grp","name":"零跑汽车","en":"Leapmotor","color":"#06b6d4","desc":"借力 Stellantis 欧洲经销网络（Leapmotor International），2025–2026年在英/德/法/意/波兰呈指数级起量。"},{"id":"gac_grp","name":"广汽集团","en":"GAC Group","color":"#f97316","desc":"以广汽埃安（Aion）与昊铂为主力，深耕泰国、印尼、马来西亚并加速拓展巴西、中东及欧洲市场。"},{"id":"changan_grp","name":"长安汽车","en":"Changan Auto","color":"#6366f1","desc":"深蓝（Deepal）、启源（Nevo）与阿维塔出海提速，泰国罗勇工厂投产并快速打开澳新与中东。"},{"id":"startup_grp","name":"小鹏及其他新势力","en":"XPeng & Startups","color":"#64748b","desc":"小鹏稳居欧洲高端中国新势力第一（德/北欧/以色列高增），其余涵盖哪吒、蔚来、理想、岚图等。"}],"brands":[{"id":"byd","name":"比亚迪 (BYD)","short":"BYD","oem":"byd_grp","color":"#0ea5e9","desc":"全球海外新能源第一大单一品牌，2025年全球海外首破百万，2026年前三季度海外达133.8万辆，覆盖全海外大区。"},{"id":"mg","name":"名爵 (MG)","short":"MG","oem":"saic_grp","color":"#10b981","desc":"上汽集团海外王牌，欧洲首破百万累计销量中国品牌；2026年1–11月英国销量9.5万辆创新高，澳新/东盟/拉美底盘稳固。"},{"id":"omoda_jaecoo","name":"Omoda & Jaecoo","short":"Omoda/Jaecoo","oem":"chery_grp","color":"#f59e0b","desc":"奇瑞专攻海外的双子星品牌：Jaecoo 7 夺得2026年9月英国全品类销冠，2026年前三季度登顶泰国纯电第一（19.5%）。"},{"id":"geely","name":"吉利 / 银河 (Geely)","short":"吉利/银河","oem":"geely_grp","color":"#8b5cf6","desc":"凭借 EX5、EX2、Starray EM-i 等全球化车型，2026年在澳大利亚（+495%）、墨西哥（+279%）、东盟及中东全面爆发。"},{"id":"leapmotor","name":"零跑 (Leapmotor)","short":"零跑","oem":"leap_grp","color":"#06b6d4","desc":"依托 Stellantis 渠道，T03/C10/B10 在欧洲迅速起量，2026年英国同比涨超5倍、德国涨超3.7倍。"},{"id":"chery","name":"奇瑞 / 捷途 (Chery)","short":"奇瑞/捷途","oem":"chery_grp","color":"#eab308","desc":"瑞虎插混、奇瑞 Q（2026年11月登顶印尼纯电第一）及捷途 T2 i-DM 在拉美、中东、东盟与中亚强劲增长。"},{"id":"gwm","name":"长城 (ORA/哈弗/坦克)","short":"长城","oem":"gwm_grp","color":"#ec4899","desc":"哈弗/坦克插混与欧拉纯电并举，巴西工厂与泰国基地支撑拉美、澳洲、东盟与欧亚稳健扩张。"},{"id":"gac_aion","name":"广汽埃安 (GAC Aion)","short":"广汽埃安","oem":"gac_grp","color":"#f97316","desc":"东南亚网约与家用纯电主力，泰国工厂投产后辐射印尼、马来西亚、巴西（Aion V）与中东市场。"},{"id":"deepal","name":"长安深蓝 / 启源","short":"深蓝/启源","oem":"changan_grp","color":"#6366f1","desc":"Deepal S07/S05 与 Nevo 借泰国罗勇基地辐射东南亚、澳新、中东及欧洲，成为长安新能源出海主力。"},{"id":"wuling","name":"五菱 / 宝骏 (Wuling)","short":"五菱","oem":"saic_grp","color":"#14b8a6","desc":"上汽通用五菱在印尼本土化生产 Air EV/Binguo/Cloud EV，深耕东南亚并向拉美、中东输出。"},{"id":"zeekr_lynk","name":"极氪 / 领克","short":"极氪/领克","oem":"geely_grp","color":"#a855f7","desc":"领克 01/02/08 插混与极氪 X/7X/001 覆盖欧洲、以色列、中东、澳新、泰国与墨西哥中高端新能源市场。"},{"id":"xpeng","name":"小鹏 (XPeng)","short":"小鹏","oem":"startup_grp","color":"#3b82f6","desc":"欧洲最成功的高端中国新势力：2026年1–10月德国注册8,403辆（同比+280%），北欧、以色列、澳新与泰国全面起量。"},{"id":"polestar","name":"极星 (Polestar)","short":"极星","oem":"geely_grp","color":"#7c3aed","desc":"吉利控股北欧基因纯电品牌，2025年欧洲销量约4.6万辆，主力覆盖北欧、西欧、英国与澳大利亚。"},{"id":"denza","name":"腾势 (Denza)","short":"腾势","oem":"byd_grp","color":"#0284c7","desc":"比亚迪旗下高端新能源品牌，2025–2026年D9/Z9GT/B5在泰国、印尼、新加坡、中东及欧洲陆续交付。"},{"id":"maxus_im","name":"大通 / 智己 (Maxus/IM)","short":"大通/智己","oem":"saic_grp","color":"#059669","desc":"上汽旗下新能源 MPV（MIFA 9）与智己高端纯电（IM5/IM6），主要面向英国、欧洲、澳新与泰国。"},{"id":"others_ev","name":"哪吒 / 蔚来 / 其他","short":"其他新势力","oem":"startup_grp","color":"#64748b","desc":"包含哪吒（东南亚/拉美）、蔚来（欧洲/中东）、理想/岚图（独联体/中亚）及赛力斯/AITO（中东/欧）等。"}],"markets":[{"id":"uk","name":"英国","en":"United Kingdom","region":"europe","tag":"欧洲·非欧盟零加税核心","insight":"不受欧盟反补贴关税影响且受 ZEV 法案推动，2026 年秋中资份额突破 21%–23%；MG 稳居主力、BYD 与 Omoda/Jaecoo（Jaecoo 7 夺 9 月全品类销冠）及零跑全面爆发。","events":{"2":"9月换牌季放量，MG4/BYD领先","6":"Jaecoo 7 PHEV 与 BYD Seal U 热销","10":"9月中国品牌整体市占率达23.3%"},"bev":[11.8,12.6,15.2,14.4,21.5,22.8,28.4,26.8,36.2,39.5,48.6,46.2],"phev":[1.4,1.6,2.2,2.8,5.8,8.4,11.8,12.5,19.8,24.5,31.2,29.0],"total":[13.2,14.2,17.4,17.2,27.3,31.2,40.2,39.3,56.0,64.0,79.8,75.2],"brands":{"byd":[3.17,3.64,4.73,4.95,8.3,9.98,12.86,12.58,17.92,20.48,25.54,24.06],"mg":[7.13,7.1,8.0,7.22,10.37,10.61,13.07,12.18,16.52,17.92,21.15,18.8],"omoda_jaecoo":[0.26,0.62,1.18,1.58,3.17,4.37,6.03,6.29,9.52,11.52,15.16,15.04],"geely":[0.0,0.03,0.07,0.1,0.22,0.31,0.54,0.65,1.12,1.49,2.13,2.26],"leapmotor":[0.0,0.11,0.28,0.41,0.87,1.25,1.88,2.1,3.36,4.27,5.85,6.02],"chery":[0.0,0.01,0.03,0.05,0.11,0.16,0.23,0.26,0.42,0.53,0.73,0.75],"gwm":[0.66,0.65,0.73,0.65,0.93,0.94,1.14,1.05,1.4,1.49,1.73,1.5],"deepal":[0.0,0.01,0.05,0.07,0.1,0.15,0.18,0.19,0.28,0.32,0.4,0.37],"xpeng":[0.0,0.03,0.07,0.1,0.22,0.31,0.44,0.46,0.7,0.85,1.13,1.13],"polestar":[1.32,1.31,1.46,1.31,1.86,1.87,2.28,2.1,2.8,2.99,3.46,3.01],"maxus_im":[0.4,0.43,0.52,0.52,0.82,0.94,1.21,1.18,1.68,1.92,2.39,2.26],"others_ev":[0.26,0.26,0.28,0.24,0.33,0.31,0.34,0.26,0.28,0.22,0.13,0.0]}},{"id":"germany","name":"德国","en":"Germany","region":"europe","tag":"欧洲·本土车企腹地反弹","insight":"2024 年补贴退坡后遇冷；2025 下半年起比亚迪、MG、零跑（+370%）与小鹏（2026 前 10 月 8,403 辆，+280%）强势突破，2026 年 9 月中国品牌整体份额升至 6.1%。","events":{"0":"德国取消纯电补贴，市场进入冰点","6":"BYD 25Q3单季德国销量跃升至5,495辆","10":"小鹏/零跑/比亚迪齐破纪录，9月中资份额6.1%"},"bev":[5.4,6.2,6.8,7.0,7.2,9.4,13.8,16.4,19.2,23.6,27.8,29.4],"phev":[0.4,0.5,0.7,1.0,1.2,2.0,2.8,3.2,6.0,8.2,10.0,10.8],"total":[5.8,6.7,7.5,8.0,8.4,11.4,16.6,19.6,25.2,31.8,37.8,40.2],"brands":{"byd":[0.81,1.13,1.47,1.79,2.12,3.19,4.81,5.88,7.81,10.18,12.47,13.67],"mg":[2.9,3.14,3.27,3.23,3.12,3.88,5.4,6.08,7.43,8.9,10.02,10.05],"omoda_jaecoo":[0.0,0.02,0.06,0.11,0.14,0.21,0.4,0.52,0.76,1.06,1.39,1.61],"leapmotor":[0.0,0.12,0.27,0.43,0.6,1.03,1.63,2.09,2.9,3.92,4.98,5.63],"gwm":[0.7,0.71,0.69,0.62,0.54,0.57,0.77,0.85,1.01,1.17,1.26,1.21],"zeekr_lynk":[0.23,0.27,0.3,0.32,0.34,0.46,0.66,0.78,1.01,1.27,1.51,1.61],"xpeng":[0.06,0.12,0.2,0.27,0.35,0.57,0.91,1.18,1.64,2.23,2.84,3.22],"polestar":[0.81,0.87,0.9,0.88,0.84,1.03,1.38,1.5,1.76,2.01,2.14,2.01],"others_ev":[0.29,0.32,0.34,0.35,0.35,0.46,0.64,0.72,0.88,1.06,1.19,1.19]}},{"id":"south_eu","name":"南欧核心市场（西/意/葡/希）","en":"Spain, Italy, Portugal & Greece","region":"europe","tag":"欧洲·高增速插混主阵地","insight":"西班牙（>10%）与意大利（>8%）中资份额领先欧盟；欧盟纯电关税生效后，BYD、MG、Omoda/Jaecoo 与零跑迅速以 PHEV 与平价纯电抢占主流市场。","events":{"3":"2024年10月欧盟纯电反补贴关税生效","5":"比亚迪登顶意大利纯电第一，插混放量","10":"西/意电动车同比大增，插混成为主力引擎"},"bev":[8.2,10.4,10.8,11.6,13.5,16.8,18.2,21.5,24.8,29.5,31.8,33.9],"phev":[2.1,2.8,3.6,4.5,9.5,13.8,15.6,19.1,27.2,33.4,35.6,38.8],"total":[10.3,13.2,14.4,16.1,23.0,30.6,33.8,40.6,52.0,62.9,67.4,72.7],"brands":{"byd":[2.47,3.38,3.92,4.64,6.99,9.79,10.93,13.26,17.16,20.97,22.69,24.72],"mg":[4.94,5.78,5.7,5.7,7.18,8.26,8.73,10.01,12.22,14.05,14.27,14.54],"omoda_jaecoo":[0.82,1.32,1.73,2.25,3.68,5.51,6.25,7.71,10.14,12.58,13.82,15.27],"geely":[0.0,0.05,0.11,0.19,0.37,0.61,0.73,0.95,1.3,1.68,1.91,2.18],"leapmotor":[0.0,0.26,0.58,0.97,1.84,3.06,3.55,4.47,5.98,7.55,8.43,9.45],"chery":[0.62,0.74,0.75,0.77,1.01,1.22,1.35,1.62,2.08,2.52,2.7,2.91],"zeekr_lynk":[0.82,0.95,0.92,0.9,1.1,1.22,1.27,1.42,1.69,1.89,1.85,1.82],"polestar":[0.41,0.48,0.46,0.45,0.55,0.61,0.65,0.74,0.91,1.05,1.07,1.09],"others_ev":[0.22,0.24,0.23,0.23,0.28,0.32,0.34,0.42,0.52,0.61,0.66,0.72]}},{"id":"west_nordic_eu","name":"西欧其他与北欧（法/荷比卢/北欧）","en":"France, Benelux & Nordics","region":"europe","tag":"欧洲·高渗透成熟市场","insight":"挪威/北欧电动化极成熟，法/荷比卢受欧盟关税及法国生态评分影响后快速转向插混与欧产合作；MG、比亚迪、极星、领克/极氪、小鹏、零跑多点开花。","events":{"3":"欧盟加征纯电关税 + 法国补贴排除中国产BEV","5":"插混车型对冲关税，北欧纯电重拾增速","9":"油价上涨推升欧洲电动车需求创高"},"bev":[24.5,27.2,26.8,25.5,24.8,31.4,34.2,38.6,37.5,45.2,49.8,52.5],"phev":[2.2,2.5,2.8,3.5,6.8,10.2,13.5,15.5,19.6,24.4,27.2,28.8],"total":[26.7,29.7,29.6,29.0,31.6,41.6,47.7,54.1,57.1,69.6,77.0,81.3],"brands":{"byd":[6.41,7.37,7.58,7.66,8.6,11.65,13.52,15.51,16.56,20.42,22.84,24.39],"mg":[9.61,9.98,9.24,8.35,8.34,9.98,10.97,11.9,11.99,13.92,14.63,14.63],"omoda_jaecoo":[0.0,0.17,0.34,0.52,0.76,1.25,1.67,2.16,2.57,3.48,4.24,4.88],"geely":[0.27,0.36,0.41,0.46,0.56,0.83,1.03,1.26,1.43,1.86,2.18,2.44],"leapmotor":[0.0,0.42,0.83,1.22,1.77,2.91,3.58,4.33,4.85,6.26,7.32,8.13],"zeekr_lynk":[2.94,3.27,3.26,3.19,3.48,4.58,5.17,5.77,6.0,7.19,7.83,8.13],"xpeng":[1.33,1.66,1.84,1.97,2.34,3.33,3.9,4.51,4.85,6.03,6.8,7.32],"polestar":[4.27,4.51,4.26,3.94,4.04,4.99,5.49,5.95,6.0,6.96,7.32,7.32],"maxus_im":[0.8,0.83,0.77,0.7,0.7,0.83,0.94,1.09,1.14,1.39,1.53,1.62],"others_ev":[1.07,1.13,1.07,0.99,1.01,1.25,1.43,1.62,1.71,2.09,2.31,2.44]}},{"id":"cee_turkey","name":"中东欧与土耳其","en":"Poland, Hungary, Czechia, Romania & Türkiye","region":"europe","tag":"欧洲·新兴高增长极与建厂区","insight":"波兰跻身欧洲中国品牌增速前三，土耳其与匈牙利快速扩容；BYD（匈牙利/土耳其建厂）、MG、Omoda/Jaecoo、奇瑞与零跑领衔中东欧电动化浪潮。","events":{"4":"波兰 NaszEauto 补贴拉动中资纯电起量","7":"奇瑞/比亚迪加速铺设中东欧经销网络","9":"比亚迪匈牙利本地工厂临近投产节点"},"bev":[4.6,6.2,7.4,9.8,10.8,14.5,17.6,21.1,23.4,28.6,33.5,36.5],"phev":[1.4,2.0,2.8,3.8,4.2,5.6,6.8,7.4,11.8,15.2,17.4,18.6],"total":[6.0,8.2,10.2,13.6,15.0,20.1,24.4,28.5,35.2,43.8,50.9,55.1],"brands":{"byd":[1.44,2.13,2.86,4.08,4.8,6.83,8.46,10.07,12.67,16.06,19.0,20.94],"mg":[2.28,2.89,3.3,4.03,4.02,4.82,5.57,6.17,7.22,8.47,9.25,9.37],"omoda_jaecoo":[0.72,1.08,1.47,2.12,2.52,3.62,4.43,5.22,6.51,8.18,9.59,10.47],"geely":[0.12,0.2,0.29,0.44,0.54,0.8,1.02,1.24,1.58,2.04,2.46,2.76],"leapmotor":[0.0,0.1,0.24,0.49,0.72,1.21,1.55,1.9,2.46,3.21,3.9,4.41],"chery":[0.84,1.07,1.22,1.5,1.5,1.81,2.16,2.47,2.99,3.65,4.16,4.41],"gac_aion":[0.0,0.01,0.04,0.07,0.12,0.21,0.27,0.39,0.54,0.73,0.93,1.09],"others_ev":[0.6,0.72,0.78,0.87,0.78,0.8,0.94,1.04,1.23,1.46,1.61,1.65]}},{"id":"thailand","name":"泰国","en":"Thailand","region":"asean","tag":"东盟·本土化制造桥头堡","insight":"中国品牌占泰国纯电注册量高达 90.4%（2026 前三季度）；格局从比亚迪一家独大演变为多强争霸——奇瑞 Omoda/Jaecoo 泰国工厂投产后反超登顶，MG、广汽埃安、长安深蓝、长城与吉利齐放量。","events":{"1":"EV3.0转向EV3.5，价格战下短暂观望","7":"25年底政策节点前集中上牌抢购","9":"奇瑞泰国工厂投产，中资占纯电90.4%"},"bev":[17.2,14.8,15.6,17.4,21.8,25.4,27.6,34.2,49.5,48.0,54.2,55.3],"phev":[1.1,1.2,1.3,1.4,1.8,2.3,2.7,3.2,3.8,4.4,4.8,5.0],"total":[18.3,16.0,16.9,18.8,23.6,27.7,30.3,37.4,53.3,52.4,59.0,60.3],"brands":{"byd":[7.69,6.46,6.56,6.99,8.4,9.42,9.7,11.22,14.92,13.62,14.16,13.27],"mg":[2.75,2.34,2.4,2.59,3.16,3.6,3.89,4.74,6.66,6.46,7.18,7.24],"omoda_jaecoo":[0.37,0.58,0.88,1.28,1.98,2.77,3.59,5.11,8.26,9.08,11.31,12.66],"geely":[0.16,0.22,0.3,0.41,0.61,0.83,1.06,1.5,2.4,2.62,3.25,3.62],"gwm":[1.65,1.41,1.45,1.58,1.94,2.22,2.37,2.87,4.0,3.84,4.23,4.22],"gac_aion":[1.65,1.5,1.66,1.92,2.5,3.05,3.33,4.11,5.86,5.76,6.49,6.63],"deepal":[1.28,1.22,1.39,1.65,2.22,2.77,3.03,3.74,5.33,5.24,5.9,6.03],"zeekr_lynk":[0.0,0.07,0.12,0.23,0.38,0.55,0.6,0.75,1.08,1.06,1.17,1.2],"xpeng":[0.0,0.06,0.14,0.23,0.38,0.55,0.66,0.87,1.33,1.4,1.67,1.81],"denza":[0.0,0.06,0.14,0.23,0.38,0.55,0.66,0.87,1.33,1.4,1.67,1.81],"others_ev":[2.75,2.08,1.86,1.69,1.65,1.39,1.41,1.62,2.13,1.92,1.97,1.81]}},{"id":"other_asean","name":"东南亚其他市场（印尼/马来/新/菲）","en":"Indonesia, Malaysia, Singapore & Philippines","region":"asean","tag":"东盟·第二增长曲线爆发","insight":"全球增速最快的增量区域之一：印尼 2025 年 EV 销量翻倍至 10.4 万辆、2026 年单月破 1.7 万辆，比亚迪 Atto 1、奇瑞 Q、Jaecoo J5 EV、五菱、吉利与广汽埃安全面取代日系份额。","events":{"2":"比亚迪在印尼、新加坡、菲律宾全面交付","7":"印尼/马来免税窗口到期前集中出货","10":"印尼单月BEV超1.7万辆，奇瑞与比亚迪领跑"},"bev":[11.4,15.2,18.6,21.8,28.5,36.4,42.8,52.3,62.0,74.5,86.2,92.3],"phev":[0.8,1.1,1.4,1.7,2.4,3.2,4.2,5.2,6.2,7.4,8.0,8.4],"total":[12.2,16.3,20.0,23.5,30.9,39.6,47.0,57.5,68.2,81.9,94.2,100.7],"brands":{"byd":[4.15,5.71,7.2,8.7,11.74,15.44,18.02,21.66,25.23,29.76,33.6,35.24],"mg":[0.85,1.08,1.24,1.36,1.67,1.98,2.27,2.68,3.07,3.55,3.93,4.03],"omoda_jaecoo":[0.37,0.62,0.92,1.27,1.92,2.77,3.53,4.6,5.8,7.37,8.95,10.07],"geely":[0.24,0.46,0.72,1.03,1.61,2.38,3.06,4.02,5.12,6.55,8.01,9.06],"chery":[1.34,1.83,2.28,2.73,3.65,4.75,5.8,7.28,8.87,10.92,12.87,14.1],"gwm":[0.37,0.46,0.52,0.56,0.68,0.79,0.94,1.15,1.36,1.64,1.88,2.01],"gac_aion":[0.37,0.59,0.84,1.13,1.67,2.38,2.82,3.45,4.09,4.91,5.65,6.04],"deepal":[0.0,0.0,0.08,0.14,0.24,0.4,0.49,0.69,0.85,1.1,1.33,1.51],"wuling":[3.9,4.76,5.28,5.55,6.43,7.13,8.15,9.58,10.91,12.56,13.82,14.1],"denza":[0.0,0.07,0.16,0.28,0.49,0.79,1.02,1.34,1.71,2.18,2.67,3.02],"others_ev":[0.61,0.72,0.76,0.75,0.8,0.79,0.9,1.05,1.19,1.36,1.49,1.52]}},{"id":"brazil","name":"巴西","en":"Brazil","region":"latam","tag":"拉美·最大新兴单国市场","insight":"中国品牌占据巴西新能源超 80% 份额；比亚迪（26Q1 3.76 万辆，+74%）与长城巴西本地组装爬坡对冲 35% 关税，奇瑞 Caoa、吉利、广汽埃安及上汽 MG（2026 年 10 月巴西投产）梯队扩容。","events":{"1":"2024年7月关税上调前集中抢运冲峰","5":"2025年7月二次提税前单月创纪录","8":"比亚迪26Q1销量+73.7%，本地组装爬坡"},"bev":[13.8,22.4,15.6,17.2,18.5,24.6,22.4,26.5,29.8,34.6,36.4,39.2],"phev":[11.2,18.8,16.4,19.6,21.5,29.4,28.6,33.5,37.2,44.8,45.2,47.8],"total":[25.0,41.2,32.0,36.8,40.0,54.0,51.0,60.0,67.0,79.4,81.6,87.0],"brands":{"byd":[16.0,26.12,20.1,22.89,24.64,32.94,30.69,35.6,39.2,45.79,46.38,48.72],"mg":[0.0,0.08,0.13,0.22,0.32,0.54,0.68,1.0,1.34,1.85,2.18,2.61],"omoda_jaecoo":[0.0,0.16,0.26,0.44,0.64,1.08,1.19,1.6,2.01,2.65,2.99,3.48],"geely":[0.0,0.25,0.38,0.66,0.96,1.62,1.78,2.4,3.02,3.97,4.49,5.22],"leapmotor":[0.0,0.09,0.12,0.22,0.32,0.54,0.6,0.8,1.01,1.32,1.5,1.74],"chery":[2.5,4.04,3.07,3.46,3.68,4.86,4.5,5.2,5.7,6.62,6.66,6.96],"gwm":[5.25,8.4,6.34,7.07,7.44,9.72,8.92,10.2,11.05,12.7,12.65,13.05],"gac_aion":[0.0,0.25,0.38,0.66,0.96,1.62,1.7,2.2,2.68,3.44,3.81,4.35],"others_ev":[1.25,1.81,1.22,1.18,1.04,1.08,0.94,1.0,0.99,1.06,0.94,0.87]}},{"id":"mexico_latam","name":"墨西哥及其他拉美（智利/哥伦比亚等）","en":"Mexico, Chile, Colombia, Costa Rica & Uruguay","region":"latam","tag":"拉美·关税冲击与区域扩散","insight":"25Q4 墨西哥 50% 关税落地前冲出抢运尖峰、26Q1 短期回调；但凭借比亚迪、吉利（2026 前 5 月在墨暴增 279%）、MG、奇瑞与深蓝在墨西哥及智利/哥伦比亚的扩张迅速反弹。","events":{"7":"墨西哥50%关税生效前25Q4集中抢运","8":"2026年1月墨西哥50%关税落地，短期回落","10":"吉利在墨暴涨+智利/哥伦比亚高增带动反弹"},"bev":[6.8,8.6,10.4,12.2,14.2,18.8,22.5,29.5,21.4,27.6,32.8,36.2],"phev":[6.2,8.4,11.2,14.2,15.8,20.2,23.5,27.5,22.6,31.4,36.2,39.8],"total":[13.0,17.0,21.6,26.4,30.0,39.0,46.0,57.0,44.0,59.0,69.0,76.0],"brands":{"byd":[6.24,8.16,10.37,12.67,14.4,18.72,21.77,26.6,20.24,26.75,30.82,33.44],"mg":[2.6,3.2,3.8,4.33,4.56,5.46,6.29,7.6,5.72,7.47,8.51,9.12],"omoda_jaecoo":[0.65,0.92,1.25,1.64,1.98,2.73,3.22,3.99,3.08,4.13,4.83,5.32],"geely":[0.65,1.02,1.51,2.11,2.7,3.9,5.06,6.84,5.72,8.26,10.35,12.16],"chery":[1.3,1.67,2.07,2.48,2.76,3.51,4.06,4.94,3.74,4.92,5.63,6.08],"gwm":[0.65,0.85,1.08,1.32,1.5,1.95,2.22,2.66,1.98,2.56,2.88,3.04],"deepal":[0.26,0.37,0.52,0.69,0.84,1.17,1.46,1.9,1.54,2.16,2.64,3.04],"wuling":[0.26,0.31,0.35,0.37,0.36,0.39,0.5,0.67,0.55,0.79,0.98,1.14],"zeekr_lynk":[0.13,0.19,0.3,0.42,0.54,0.78,0.96,1.24,0.99,1.38,1.67,1.9],"others_ev":[0.26,0.31,0.35,0.37,0.36,0.39,0.46,0.56,0.44,0.58,0.69,0.76]}},{"id":"anz","name":"澳大利亚与新西兰","en":"Australia & New Zealand","region":"oceania","tag":"大洋洲·零关税全品类爆发","insight":"零关税高成熟市场：比亚迪从 2024 年 2 万辆跃升至 2026 年末连续两月破万；吉利（2026 暴涨 442%）、MG、长城、长安深蓝、奇瑞、极氪与小鹏全面攻城略地。","events":{"4":"BYD Shark 6 插混皮卡引爆澳洲PHEV市场","9":"高油价叠加大批中国新品牌入澳，销量破纪录","11":"比亚迪澳洲10–11月连续破万，吉利暴增442%"},"bev":[9.2,10.6,10.4,11.8,12.4,16.8,18.6,21.2,24.2,31.8,36.4,41.6],"phev":[0.9,1.2,1.7,2.2,5.6,8.8,10.2,11.4,13.2,17.4,19.2,21.2],"total":[10.1,11.8,12.1,14.0,18.0,25.6,28.8,32.6,37.4,49.2,55.6,62.8],"brands":{"byd":[4.44,5.31,5.57,6.58,8.64,12.54,13.92,15.54,17.58,22.8,25.39,28.26],"mg":[3.23,3.42,3.15,3.22,3.6,4.35,4.7,5.11,5.61,7.05,7.6,8.16],"omoda_jaecoo":[0.2,0.28,0.34,0.45,0.65,1.02,1.2,1.41,1.68,2.3,2.69,3.14],"geely":[0.0,0.17,0.34,0.59,1.01,1.79,2.3,2.93,3.74,5.41,6.67,8.16],"leapmotor":[0.0,0.05,0.1,0.17,0.29,0.51,0.62,0.76,0.94,1.31,1.58,1.88],"gwm":[0.91,1.01,0.99,1.09,1.33,1.79,1.97,2.17,2.43,3.12,3.43,3.77],"deepal":[0.0,0.09,0.19,0.34,0.58,1.02,1.2,1.41,1.68,2.3,2.69,3.14],"zeekr_lynk":[0.11,0.17,0.22,0.31,0.47,0.77,0.91,1.09,1.31,1.8,2.13,2.51],"xpeng":[0.0,0.05,0.09,0.17,0.29,0.51,0.6,0.71,0.84,1.15,1.34,1.57],"polestar":[0.71,0.73,0.65,0.64,0.68,0.77,0.79,0.82,0.84,0.98,0.97,0.94],"maxus_im":[0.3,0.32,0.29,0.29,0.32,0.38,0.43,0.49,0.56,0.74,0.83,0.94],"others_ev":[0.2,0.2,0.17,0.15,0.14,0.15,0.16,0.16,0.19,0.24,0.28,0.33]}},{"id":"mena_israel","name":"中东与以色列","en":"UAE, Israel, Jordan & Saudi Arabia","region":"mena_cis","tag":"中东·阿联酋枢纽与以色列高渗透","insight":"阿联酋 2025 年进口中国电动车达 35 亿美元，以色列 2026 年 2 月中资份额达 41.4%（26 个中国品牌同台竞技）；比亚迪、奇瑞/捷途、MG、吉利、小鹏与极氪/领克百花齐放。","events":{"3":"以色列购置税上调前年末集中交付","8":"以色列2月中国品牌全车市份额达41.4%","9":"中东冲突引发26Q2运价与物流短期扰动"},"bev":[14.2,16.4,17.8,23.6,23.2,26.8,29.4,35.6,38.4,35.2,43.8,49.6],"phev":[3.8,4.4,5.2,6.6,9.4,11.6,13.2,15.8,22.6,24.8,30.2,33.4],"total":[18.0,20.8,23.0,30.2,32.6,38.4,42.6,51.4,61.0,60.0,74.0,83.0],"brands":{"byd":[7.02,7.99,8.69,11.23,11.93,13.82,15.12,17.99,21.04,20.4,24.79,27.39],"mg":[2.7,3.0,3.17,3.99,4.11,4.61,5.04,6.0,7.01,6.8,8.26,9.13],"omoda_jaecoo":[0.54,0.71,0.87,1.27,1.5,1.92,2.2,2.74,3.35,3.4,4.32,4.98],"geely":[1.98,2.25,2.44,3.14,3.33,3.84,4.33,5.31,6.41,6.4,8.02,9.13],"chery":[2.52,3.0,3.4,4.59,5.09,6.14,6.89,8.4,10.07,10.0,12.46,14.11],"gac_aion":[0.36,0.42,0.46,0.61,0.63,0.78,0.89,1.11,1.37,1.4,1.78,2.07],"deepal":[0.18,0.26,0.43,0.66,0.85,1.15,1.31,1.63,1.98,2.0,2.53,2.91],"zeekr_lynk":[1.08,1.25,1.38,1.81,1.96,2.3,2.56,3.08,3.66,3.6,4.44,4.98],"xpeng":[0.72,0.92,1.1,1.57,1.83,2.3,2.63,3.26,3.97,4.0,5.06,5.81],"others_ev":[0.9,1.0,1.06,1.33,1.37,1.54,1.63,1.88,2.14,2.0,2.34,2.49]}},{"id":"central_asia_cis","name":"中亚与独联体（乌兹别克/哈萨克/俄等）","en":"Uzbekistan, Kazakhstan & CIS","region":"mena_cis","tag":"欧亚·中亚本土化接棒增量","insight":"比亚迪乌兹别克斯坦工厂支撑中亚半壁江山，2026 年哈萨克斯坦新能源激增 5 倍；吉利/极氪、奇瑞/捷途、长安深蓝、长城与理想/岚图增程插混成为欧亚主力。","events":{"2":"比亚迪乌兹别克斯坦工厂投产交付","4":"俄罗斯报废税上调导致平行/整车出口阶段消化","9":"哈萨克斯坦新能源5倍激增，中亚主导增量"},"bev":[9.4,11.6,13.8,14.2,14.8,16.2,20.4,22.6,24.8,28.4,32.6,35.2],"phev":[5.6,6.8,7.4,7.2,10.2,11.4,13.6,14.8,16.4,18.8,20.4,21.4],"total":[15.0,18.4,21.2,21.4,25.0,27.6,34.0,37.4,41.2,47.2,53.0,56.6],"brands":{"byd":[5.1,6.37,7.46,7.66,9.1,10.21,12.58,13.84,15.24,17.46,19.61,20.94],"omoda_jaecoo":[0.45,0.58,0.72,0.78,0.95,1.11,1.41,1.62,1.85,2.21,2.56,2.83],"geely":[2.1,2.61,3.05,3.12,3.7,4.14,5.16,5.73,6.39,7.39,8.39,9.06],"chery":[2.1,2.58,2.97,3.0,3.5,3.86,4.76,5.24,5.77,6.61,7.42,7.92],"gwm":[1.05,1.25,1.4,1.37,1.55,1.66,2.04,2.24,2.47,2.83,3.18,3.4],"deepal":[0.6,0.81,1.02,1.11,1.4,1.66,2.1,2.37,2.68,3.15,3.62,3.96],"zeekr_lynk":[1.8,2.1,2.29,2.18,2.4,2.48,3.0,3.24,3.5,3.93,4.33,4.53],"others_ev":[1.8,2.1,2.29,2.18,2.4,2.48,2.95,3.12,3.3,3.62,3.89,3.96]}}]};
+    const RAW = {"quarters":["24Q1","24Q2","24Q3","24Q4","25Q1","25Q2","25Q3","25Q4","26Q1","26Q2","26Q3","26Q4E"],"oems":[{"id":"byd_grp","name":"比亚迪集团","en":"BYD Group","color":"#0ea5e9","desc":"海外新能源绝对领军者，纯电+DM-i插混双轮驱动，巴西/泰国/乌兹别克/匈牙利本土工厂加速放量。"},{"id":"saic_grp","name":"上汽集团","en":"SAIC Motor","color":"#10b981","desc":"旗下 MG 连续多年蝉联欧洲中国品牌销冠，叠加五菱在印尼/东盟与大通/智己布局，海外体系最为成熟。"},{"id":"chery_grp","name":"奇瑞集团","en":"Chery Group","color":"#f59e0b","desc":"2025–2026年凭借 Omoda & Jaecoo 的 SHS 超混与纯电在英/西/泰/印尼实现爆发式反超。"},{"id":"geely_grp","name":"吉利控股","en":"Geely Holding","color":"#8b5cf6","desc":"多品牌矩阵出海：吉利银河/EX5 在澳/墨/东盟飙升，极星、极氪、领克稳扎欧洲与中东中高端市场。"},{"id":"gwm_grp","name":"长城汽车","en":"GWM","color":"#ec4899","desc":"巴西与泰国本地工厂支撑，哈弗/坦克插混与欧拉纯电在拉美、澳新、东盟及独联体均衡发力。"},{"id":"leap_grp","name":"零跑汽车","en":"Leapmotor","color":"#06b6d4","desc":"借力 Stellantis 欧洲经销网络（Leapmotor International），2025–2026年在英/德/法/意/波兰呈指数级起量。"},{"id":"gac_grp","name":"广汽集团","en":"GAC Group","color":"#f97316","desc":"以广汽埃安（Aion）与昊铂为主力，深耕泰国、印尼、马来西亚并加速拓展巴西、中东及欧洲市场。"},{"id":"changan_grp","name":"长安汽车","en":"Changan Auto","color":"#6366f1","desc":"深蓝（Deepal）、启源（Nevo）与阿维塔出海提速，泰国罗勇工厂投产并快速打开澳新与中东。"},{"id":"startup_grp","name":"小鹏及其他新势力","en":"XPeng & Startups","color":"#64748b","desc":"小鹏稳居欧洲高端中国新势力第一（德/北欧/以色列高增），其余涵盖哪吒、蔚来、理想、岚图等。"}],"brands":[{"id":"byd","name":"比亚迪 (BYD)","short":"BYD","oem":"byd_grp","color":"#0ea5e9","desc":"全球海外新能源第一大单一品牌，2025年全球海外首破百万，2026年前三季度海外达133.8万辆，覆盖全海外大区。"},{"id":"mg","name":"名爵 (MG)","short":"MG","oem":"saic_grp","color":"#10b981","desc":"上汽集团海外王牌，欧洲首破百万累计销量中国品牌；2026年1–11月英国销量9.5万辆创新高，澳新/东盟/拉美底盘稳固。"},{"id":"omoda_jaecoo","name":"Omoda & Jaecoo","short":"Omoda/Jaecoo","oem":"chery_grp","color":"#f59e0b","desc":"奇瑞专攻海外的双子星品牌：Jaecoo 7 夺得2026年9月英国全品类销冠，2026年前三季度登顶泰国纯电第一（19.5%）。"},{"id":"geely","name":"吉利 / 银河 (Geely)","short":"吉利/银河","oem":"geely_grp","color":"#8b5cf6","desc":"凭借 EX5、EX2、Starray EM-i 等全球化车型，2026年在澳大利亚（+495%）、墨西哥（+279%）、东盟及中东全面爆发。"},{"id":"leapmotor","name":"零跑 (Leapmotor)","short":"零跑","oem":"leap_grp","color":"#06b6d4","desc":"依托 Stellantis 渠道，T03/C10/B10 在欧洲迅速起量，2026年英国同比涨超5倍、德国涨超3.7倍。"},{"id":"chery","name":"奇瑞 / 捷途 (Chery)","short":"奇瑞/捷途","oem":"chery_grp","color":"#eab308","desc":"瑞虎插混、奇瑞 Q（2026年11月登顶印尼纯电第一）及捷途 T2 i-DM 在拉美、中东、东盟与中亚强劲增长。"},{"id":"gwm","name":"长城 (ORA/哈弗/坦克)","short":"长城","oem":"gwm_grp","color":"#ec4899","desc":"哈弗/坦克插混与欧拉纯电并举，巴西工厂与泰国基地支撑拉美、澳洲、东盟与欧亚稳健扩张。"},{"id":"gac_aion","name":"广汽埃安 (GAC Aion)","short":"广汽埃安","oem":"gac_grp","color":"#f97316","desc":"东南亚网约与家用纯电主力，泰国工厂投产后辐射印尼、马来西亚、巴西（Aion V）与中东市场。"},{"id":"deepal","name":"长安深蓝 / 启源","short":"深蓝/启源","oem":"changan_grp","color":"#6366f1","desc":"Deepal S07/S05 与 Nevo 借泰国罗勇基地辐射东南亚、澳新、中东及欧洲，成为长安新能源出海主力。"},{"id":"wuling","name":"五菱 / 宝骏 (Wuling)","short":"五菱","oem":"saic_grp","color":"#14b8a6","desc":"上汽通用五菱在印尼本土化生产 Air EV/Binguo/Cloud EV，深耕东南亚并向拉美、中东输出。"},{"id":"zeekr_lynk","name":"极氪 / 领克","short":"极氪/领克","oem":"geely_grp","color":"#a855f7","desc":"领克 01/02/08 插混与极氪 X/7X/001 覆盖欧洲、以色列、中东、澳新、泰国与墨西哥中高端新能源市场。"},{"id":"xpeng","name":"小鹏 (XPeng)","short":"小鹏","oem":"startup_grp","color":"#3b82f6","desc":"欧洲最成功的高端中国新势力：2026年1–10月德国注册8,403辆（同比+280%），北欧、以色列、澳新与泰国全面起量。"},{"id":"polestar","name":"极星 (Polestar)","short":"极星","oem":"geely_grp","color":"#7c3aed","desc":"吉利控股北欧基因纯电品牌，2025年欧洲销量约4.6万辆，主力覆盖北欧、西欧、英国与澳大利亚。"},{"id":"denza","name":"腾势 (Denza)","short":"腾势","oem":"byd_grp","color":"#0284c7","desc":"比亚迪旗下高端新能源品牌，2025–2026年D9/Z9GT/B5在泰国、印尼、新加坡、中东及欧洲陆续交付。"},{"id":"maxus_im","name":"大通 / 智己 (Maxus/IM)","short":"大通/智己","oem":"saic_grp","color":"#059669","desc":"上汽旗下新能源 MPV（MIFA 9）与智己高端纯电（IM5/IM6），主要面向英国、欧洲、澳新与泰国。"},{"id":"others_ev","name":"哪吒 / 蔚来 / 其他","short":"其他新势力","oem":"startup_grp","color":"#64748b","desc":"包含哪吒（东南亚/拉美）、蔚来（欧洲/中东）、理想/岚图（独联体/中亚）及赛力斯/AITO（中东/欧）等。"}],"nonCnPlayers":[{"id":"vw_grp","name":"大众集团 (VW/Skoda/Audi)","short":"大众集团","color":"#2563eb","desc":"欧洲绝对第一电动车集团，大众 ID 系列、斯柯达 Elroq（2026年欧洲爆款纯电）及奥迪/Cupra 占据德/欧主导地位。"},{"id":"bmw_grp","name":"宝马集团 (BMW/Mini)","short":"宝马集团","color":"#0284c7","desc":"欧洲豪华电动化转型最稳健车企，iX1/i4/i5 及插混车系在德国、英国与西欧销量稳居前列。"},{"id":"stellantis","name":"Stellantis (标致/菲亚特等)","short":"Stellantis","color":"#7c3aed","desc":"旗下标致、雪铁龙、菲亚特、欧宝与 Jeep 在法国、意大利、西班牙、英国及巴西拥有庞大基本盘（不含零跑）。"},{"id":"tesla","name":"特斯拉 (Tesla)","short":"特斯拉","color":"#475569","desc":"Model Y 与 Model 3 在欧洲、澳大利亚、中东及土耳其维持高关注度，2025年短暂承压后于2026年凭借改款强劲反弹。"},{"id":"hyundai_kia","name":"现代起亚 (Hyundai-Kia)","short":"现代起亚","color":"#0891b2","desc":"全球化布局均衡：Kia EV3/EV5 与现代 Ioniq 在欧洲、澳洲、以色列、印尼及中亚表现亮眼。"},{"id":"mercedes","name":"奔驰 (Mercedes-Benz)","short":"奔驰","color":"#6366f1","desc":"依托 EQ 纯电与高占比豪华插混车系，在德国、英国、西欧及中东高端市场保持稳定份额。"},{"id":"renault_nissan","name":"雷诺-日产 (Renault/Dacia)","short":"雷诺-日产","color":"#d97706","desc":"雷诺 5 E-Tech、Scenic 与 Dacia Spring 在法国、南欧及拉美平价纯电细分市场极具竞争力。"},{"id":"toyota_jp","name":"丰田 / 三菱等日系","short":"丰田/日系","color":"#059669","desc":"丰田 RAV4/C-HR PHEV、bZ 系列及三菱 Outlander PHEV 在澳新、欧洲、东南亚与中东保持稳固插混份额。"},{"id":"gm_ford","name":"通用 / 福特 (GM/Ford)","short":"通用/福特","color":"#4f46e5","desc":"雪佛兰在巴西/墨西哥与福特 Explorer/Puma EV 及 Kuga PHEV 在英国/德国贡献主要欧美车企新能源增量。"},{"id":"togg","name":"Togg (土耳其本土)","short":"Togg","color":"#0d9488","desc":"土耳其国家自主电动品牌，凭借 T10X 与 T10F 轿车在 2025–2026 年稳居土耳其纯电销量冠军。"},{"id":"vinfast","name":"VinFast (越南)","short":"VinFast","color":"#16a34a","desc":"越南本土电动巨头，在主导越南本国市场的同时于 2025–2026 年加速向印尼、菲律宾等东盟邻国扩张。"},{"id":"other_intl","name":"其他外资/本土品牌","short":"其他外资","color":"#94a3b8","desc":"包含沃尔沃非华产车型、铃木/马自达/斯巴鲁、捷豹路虎、保时捷外其他豪华及区域本土新能源品牌。"}],"markets":[{"id":"uk","name":"英国","en":"United Kingdom","region":"europe","tag":"欧洲·非欧盟零加税核心","insight":"不受欧盟反补贴关税影响且受 ZEV 法案推动，2026 年中国品牌在英国新能源市占率跃升至近 30%（2024 仅 11%），直接分流大众、宝马、Stellantis 与福特份额。","events":{"2":"9月换牌季放量，MG4/BYD领先","6":"Jaecoo 7 PHEV 与 BYD Seal U 热销","10":"9月中国品牌全车市份额达23.3%"},"bev":[11.8,12.6,15.2,14.4,21.5,22.8,28.4,26.8,36.2,39.5,48.6,46.2],"phev":[1.4,1.6,2.2,2.8,5.8,8.4,11.8,12.5,19.8,24.5,31.2,29.0],"total":[13.2,14.2,17.4,17.2,27.3,31.2,40.2,39.3,56.0,64.0,79.8,75.2],"brands":{"byd":[3.17,3.64,4.73,4.95,8.3,9.98,12.86,12.58,17.92,20.48,25.54,24.06],"mg":[7.13,7.1,8.0,7.22,10.37,10.61,13.07,12.18,16.52,17.92,21.15,18.8],"omoda_jaecoo":[0.26,0.62,1.18,1.58,3.17,4.37,6.03,6.29,9.52,11.52,15.16,15.04],"geely":[0.0,0.03,0.07,0.1,0.22,0.31,0.54,0.65,1.12,1.49,2.13,2.26],"leapmotor":[0.0,0.11,0.28,0.41,0.87,1.25,1.88,2.1,3.36,4.27,5.85,6.02],"chery":[0.0,0.01,0.03,0.05,0.11,0.16,0.23,0.26,0.42,0.53,0.73,0.75],"gwm":[0.66,0.65,0.73,0.65,0.93,0.94,1.14,1.05,1.4,1.49,1.73,1.5],"deepal":[0.0,0.01,0.05,0.07,0.1,0.15,0.18,0.19,0.28,0.32,0.4,0.37],"xpeng":[0.0,0.03,0.07,0.1,0.22,0.31,0.44,0.46,0.7,0.85,1.13,1.13],"polestar":[1.32,1.31,1.46,1.31,1.86,1.87,2.28,2.1,2.8,2.99,3.46,3.01],"maxus_im":[0.4,0.43,0.52,0.52,0.82,0.94,1.21,1.18,1.68,1.92,2.39,2.26],"others_ev":[0.26,0.26,0.28,0.24,0.33,0.31,0.34,0.26,0.28,0.22,0.13,0.0]},"nonCnTotal":[124.0,110.0,134.0,120.0,144.0,128.0,152.0,136.0,166.0,148.0,175.0,158.0],"nonCn":{"vw_grp":[29.76,26.62,32.7,29.52,35.71,32.0,38.25,34.45,42.33,37.99,45.21,41.08],"bmw_grp":[17.36,15.4,18.76,16.8,20.16,17.92,21.03,18.59,22.41,19.73,23.04,20.54],"stellantis":[12.4,11.0,13.4,12.0,14.4,12.8,14.95,13.15,15.77,13.81,16.04,14.22],"tesla":[16.12,13.86,16.35,14.16,16.42,14.08,16.97,15.41,19.09,17.27,20.71,18.96],"hyundai_kia":[13.64,12.32,15.28,13.92,16.99,15.36,18.24,16.32,19.92,17.76,21.0,18.96],"mercedes":[12.4,10.78,12.86,11.28,13.25,11.52,13.68,12.24,14.94,13.32,15.75,14.22],"renault_nissan":[7.44,6.6,8.04,7.2,8.64,7.68,9.12,8.16,9.96,8.88,10.5,9.48],"toyota_jp":[3.72,3.3,4.02,3.6,4.32,3.84,4.56,4.08,4.98,4.44,5.25,4.74],"gm_ford":[7.44,6.82,8.58,7.92,9.79,8.96,10.64,9.52,11.62,10.36,12.25,11.06],"other_intl":[3.72,3.3,4.01,3.6,4.32,3.84,4.56,4.08,4.98,4.44,5.25,4.74]}},{"id":"germany","name":"德国","en":"Germany","region":"europe","tag":"欧洲·本土车企腹地反弹","insight":"德系本土巨头（大众/斯柯达、宝马、奔驰）仍掌控德国超 60% 电动车销量；中国品牌从 2024 年补贴退坡低谷（份额不足 5%）强势反弹至 2026 年的 13%，比亚迪、小鹏、零跑增速领跑。","events":{"0":"德国取消纯电补贴，市场进入冰点","6":"BYD 25Q3单季德国销量跃升至5,495辆","10":"小鹏/零跑/比亚迪齐破纪录，9月中资份额6.1%"},"bev":[5.4,6.2,6.8,7.0,7.2,9.4,13.8,16.4,19.2,23.6,27.8,29.4],"phev":[0.4,0.5,0.7,1.0,1.2,2.0,2.8,3.2,6.0,8.2,10.0,10.8],"total":[5.8,6.7,7.5,8.0,8.4,11.4,16.6,19.6,25.2,31.8,37.8,40.2],"brands":{"byd":[0.81,1.13,1.47,1.79,2.12,3.19,4.81,5.88,7.81,10.18,12.47,13.67],"mg":[2.9,3.14,3.27,3.23,3.12,3.88,5.4,6.08,7.43,8.9,10.02,10.05],"omoda_jaecoo":[0.0,0.02,0.06,0.11,0.14,0.21,0.4,0.52,0.76,1.06,1.39,1.61],"leapmotor":[0.0,0.12,0.27,0.43,0.6,1.03,1.63,2.09,2.9,3.92,4.98,5.63],"gwm":[0.7,0.71,0.69,0.62,0.54,0.57,0.77,0.85,1.01,1.17,1.26,1.21],"zeekr_lynk":[0.23,0.27,0.3,0.32,0.34,0.46,0.66,0.78,1.01,1.27,1.51,1.61],"xpeng":[0.06,0.12,0.2,0.27,0.35,0.57,0.91,1.18,1.64,2.23,2.84,3.22],"polestar":[0.81,0.87,0.9,0.88,0.84,1.03,1.38,1.5,1.76,2.01,2.14,2.01],"others_ev":[0.29,0.32,0.34,0.35,0.35,0.46,0.64,0.72,0.88,1.06,1.19,1.19]},"nonCnTotal":[120.0,134.0,138.0,152.0,164.0,180.0,188.0,197.0,206.0,224.0,232.0,243.0],"nonCn":{"vw_grp":[40.8,46.36,48.58,54.42,59.7,66.6,69.87,73.55,77.25,84.37,87.77,92.34],"bmw_grp":[18.0,20.1,20.7,22.8,24.6,27.0,28.2,29.55,30.9,33.6,34.8,36.45],"stellantis":[8.4,9.38,9.66,10.64,11.48,12.6,12.85,13.13,13.39,14.19,14.31,14.58],"tesla":[12.0,12.6,12.14,12.46,12.46,12.6,13.79,15.1,16.48,18.67,20.11,21.87],"hyundai_kia":[10.8,12.06,12.42,13.68,14.76,16.2,16.61,17.07,17.51,18.67,18.95,19.44],"mercedes":[15.6,17.42,17.94,19.76,21.32,23.4,24.13,24.95,25.75,27.63,28.23,29.16],"renault_nissan":[4.8,5.36,5.52,6.08,6.56,7.2,7.52,7.88,8.24,8.96,9.28,9.72],"toyota_jp":[2.4,2.68,2.76,3.04,3.28,3.6,3.76,3.94,4.12,4.48,4.64,4.86],"gm_ford":[4.8,5.36,5.52,6.08,6.56,7.2,7.52,7.88,8.24,8.96,9.28,9.72],"other_intl":[2.4,2.68,2.76,3.04,3.28,3.6,3.75,3.95,4.12,4.47,4.63,4.86]}},{"id":"south_eu","name":"南欧核心市场（西/意/葡/希）","en":"Spain, Italy, Portugal & Greece","region":"europe","tag":"欧洲·高增速插混主阵地","insight":"西班牙与意大利对高性价比中国电动车极为友好：2026 年中国品牌在南欧新能源市占率飙升至 35%，已超越 Stellantis 与大众集团成为第一大阵营。","events":{"3":"2024年10月欧盟纯电反补贴关税生效","5":"比亚迪登顶意大利纯电第一，插混放量","10":"西/意电动车同比大增，插混成为主力引擎"},"bev":[8.2,10.4,10.8,11.6,13.5,16.8,18.2,21.5,24.8,29.5,31.8,33.9],"phev":[2.1,2.8,3.6,4.5,9.5,13.8,15.6,19.1,27.2,33.4,35.6,38.8],"total":[10.3,13.2,14.4,16.1,23.0,30.6,33.8,40.6,52.0,62.9,67.4,72.7],"brands":{"byd":[2.47,3.38,3.92,4.64,6.99,9.79,10.93,13.26,17.16,20.97,22.69,24.72],"mg":[4.94,5.78,5.7,5.7,7.18,8.26,8.73,10.01,12.22,14.05,14.27,14.54],"omoda_jaecoo":[0.82,1.32,1.73,2.25,3.68,5.51,6.25,7.71,10.14,12.58,13.82,15.27],"geely":[0.0,0.05,0.11,0.19,0.37,0.61,0.73,0.95,1.3,1.68,1.91,2.18],"leapmotor":[0.0,0.26,0.58,0.97,1.84,3.06,3.55,4.47,5.98,7.55,8.43,9.45],"chery":[0.62,0.74,0.75,0.77,1.01,1.22,1.35,1.62,2.08,2.52,2.7,2.91],"zeekr_lynk":[0.82,0.95,0.92,0.9,1.1,1.22,1.27,1.42,1.69,1.89,1.85,1.82],"polestar":[0.41,0.48,0.46,0.45,0.55,0.61,0.65,0.74,0.91,1.05,1.07,1.09],"others_ev":[0.22,0.24,0.23,0.23,0.28,0.32,0.34,0.42,0.52,0.61,0.66,0.72]},"nonCnTotal":[54.0,62.0,56.0,69.0,78.0,92.0,84.0,103.0,104.0,118.0,112.0,131.0],"nonCn":{"vw_grp":[9.72,11.28,10.3,12.83,14.66,17.48,16.1,19.91,20.28,23.21,22.21,26.2],"bmw_grp":[4.86,5.58,5.04,6.21,7.02,8.28,7.56,9.27,9.36,10.62,10.08,11.79],"stellantis":[12.96,14.76,13.22,16.15,18.1,21.16,19.18,23.35,23.4,26.35,24.83,28.82],"tesla":[6.48,7.19,6.27,7.45,8.11,9.2,8.54,10.64,10.92,12.59,12.13,14.41],"hyundai_kia":[4.32,5.08,4.7,5.93,6.86,8.28,7.56,9.27,9.36,10.62,10.08,11.79],"mercedes":[4.32,4.96,4.48,5.52,6.24,7.36,6.72,8.24,8.32,9.44,8.96,10.48],"renault_nissan":[7.02,8.18,7.5,9.38,10.76,12.88,11.76,14.42,14.56,16.52,15.68,18.34],"toyota_jp":[2.7,3.1,2.8,3.45,3.9,4.6,4.06,4.81,4.68,5.11,4.67,5.24],"other_intl":[1.62,1.87,1.69,2.08,2.35,2.76,2.52,3.09,3.12,3.54,3.36,3.93]}},{"id":"west_nordic_eu","name":"西欧其他与北欧（法/荷比卢/北欧）","en":"France, Benelux & Nordics","region":"europe","tag":"欧洲·高渗透成熟市场","insight":"西欧与北欧整体电动化体量庞大（2026 年近 200 万辆），大众、Stellantis、雷诺与特斯拉占据主力；中国品牌份额由 2024 年的 8.8% 稳步攀升至 2026 年的 14.5%。","events":{"3":"欧盟加征纯电关税 + 法国补贴排除中国产BEV","5":"插混车型对冲关税，北欧纯电重拾增速","9":"油价上涨推升欧洲电动车需求创高"},"bev":[24.5,27.2,26.8,25.5,24.8,31.4,34.2,38.6,37.5,45.2,49.8,52.5],"phev":[2.2,2.5,2.8,3.5,6.8,10.2,13.5,15.5,19.6,24.4,27.2,28.8],"total":[26.7,29.7,29.6,29.0,31.6,41.6,47.7,54.1,57.1,69.6,77.0,81.3],"brands":{"byd":[6.41,7.37,7.58,7.66,8.6,11.65,13.52,15.51,16.56,20.42,22.84,24.39],"mg":[9.61,9.98,9.24,8.35,8.34,9.98,10.97,11.9,11.99,13.92,14.63,14.63],"omoda_jaecoo":[0.0,0.17,0.34,0.52,0.76,1.25,1.67,2.16,2.57,3.48,4.24,4.88],"geely":[0.27,0.36,0.41,0.46,0.56,0.83,1.03,1.26,1.43,1.86,2.18,2.44],"leapmotor":[0.0,0.42,0.83,1.22,1.77,2.91,3.58,4.33,4.85,6.26,7.32,8.13],"zeekr_lynk":[2.94,3.27,3.26,3.19,3.48,4.58,5.17,5.77,6.0,7.19,7.83,8.13],"xpeng":[1.33,1.66,1.84,1.97,2.34,3.33,3.9,4.51,4.85,6.03,6.8,7.32],"polestar":[4.27,4.51,4.26,3.94,4.04,4.99,5.49,5.95,6.0,6.96,7.32,7.32],"maxus_im":[0.8,0.83,0.77,0.7,0.7,0.83,0.94,1.09,1.14,1.39,1.53,1.62],"others_ev":[1.07,1.13,1.07,0.99,1.01,1.25,1.43,1.62,1.71,2.09,2.31,2.44]},"nonCnTotal":[275.0,298.0,288.0,324.0,325.0,354.0,342.0,384.0,386.0,422.0,412.0,455.0],"nonCn":{"vw_grp":[63.25,69.73,68.54,78.41,79.95,88.5,86.07,97.28,98.43,108.31,106.43,118.3],"bmw_grp":[30.25,32.78,31.68,35.64,35.75,38.94,37.62,42.24,42.46,46.42,45.32,50.05],"stellantis":[46.75,50.06,47.81,53.14,52.65,56.64,54.15,60.16,59.83,64.71,62.49,68.25],"tesla":[35.75,36.95,33.98,36.29,34.45,35.4,34.77,39.68,40.53,45.01,44.63,50.05],"hyundai_kia":[22.0,24.44,24.19,27.86,28.6,31.86,30.78,34.56,34.74,37.98,37.08,40.95],"mercedes":[19.25,20.86,20.16,22.68,22.75,24.78,23.94,26.88,27.02,29.54,28.84,31.85],"renault_nissan":[35.75,39.34,38.59,44.06,44.85,49.56,47.88,53.76,54.04,59.08,57.68,63.7],"toyota_jp":[11.0,11.92,11.52,12.96,13.0,14.16,13.68,15.36,15.44,16.88,16.48,18.2],"other_intl":[11.0,11.92,11.53,12.96,13.0,14.16,13.11,14.08,13.51,14.07,13.05,13.65]}},{"id":"cee_turkey","name":"中东欧与土耳其","en":"Poland, Hungary, Czechia, Romania & Türkiye","region":"europe","tag":"欧洲·新兴高增长极与建厂区","insight":"土耳其本土品牌 Togg 与特斯拉、斯柯达/大众在中东欧展开激烈竞争；中国品牌凭借波兰与匈牙利爆发，将区域新能源市占率从 2024 年的 19.5% 推高至 2026 年的 35.2%。","events":{"4":"波兰 NaszEauto 补贴拉动中资纯电起量","7":"奇瑞/比亚迪加速铺设中东欧经销网络","9":"比亚迪匈牙利本地工厂临近投产节点"},"bev":[4.6,6.2,7.4,9.8,10.8,14.5,17.6,21.1,23.4,28.6,33.5,36.5],"phev":[1.4,2.0,2.8,3.8,4.2,5.6,6.8,7.4,11.8,15.2,17.4,18.6],"total":[6.0,8.2,10.2,13.6,15.0,20.1,24.4,28.5,35.2,43.8,50.9,55.1],"brands":{"byd":[1.44,2.13,2.86,4.08,4.8,6.83,8.46,10.07,12.67,16.06,19.0,20.94],"mg":[2.28,2.89,3.3,4.03,4.02,4.82,5.57,6.17,7.22,8.47,9.25,9.37],"omoda_jaecoo":[0.72,1.08,1.47,2.12,2.52,3.62,4.43,5.22,6.51,8.18,9.59,10.47],"geely":[0.12,0.2,0.29,0.44,0.54,0.8,1.02,1.24,1.58,2.04,2.46,2.76],"leapmotor":[0.0,0.1,0.24,0.49,0.72,1.21,1.55,1.9,2.46,3.21,3.9,4.41],"chery":[0.84,1.07,1.22,1.5,1.5,1.81,2.16,2.47,2.99,3.65,4.16,4.41],"gac_aion":[0.0,0.01,0.04,0.07,0.12,0.21,0.27,0.39,0.54,0.73,0.93,1.09],"others_ev":[0.6,0.72,0.78,0.87,0.78,0.8,0.94,1.04,1.23,1.46,1.61,1.65]},"nonCnTotal":[32.0,38.0,40.0,47.0,50.0,58.0,61.0,68.0,74.0,84.0,88.0,94.0],"nonCn":{"vw_grp":[7.68,9.12,9.6,11.28,12.0,13.92,14.74,16.55,18.13,20.72,21.85,23.5],"bmw_grp":[2.24,2.66,2.8,3.29,3.5,4.06,4.27,4.76,5.18,5.88,6.16,6.58],"stellantis":[3.52,4.18,4.4,5.17,5.5,6.38,6.61,7.25,7.77,8.68,8.95,9.4],"tesla":[4.48,5.32,5.6,6.58,7.0,8.12,8.64,9.75,10.73,12.32,13.05,14.1],"hyundai_kia":[4.16,5.02,5.36,6.39,6.9,8.12,8.54,9.52,10.36,11.76,12.32,13.16],"mercedes":[1.92,2.28,2.4,2.82,3.0,3.48,3.66,4.08,4.44,5.04,5.28,5.64],"togg":[6.08,7.14,7.44,8.65,9.1,10.44,10.88,12.01,12.95,14.56,15.11,15.98],"other_intl":[1.92,2.28,2.4,2.82,3.0,3.48,3.66,4.08,4.44,5.04,5.28,5.64]}},{"id":"thailand","name":"泰国","en":"Thailand","region":"asean","tag":"东盟·本土化制造桥头堡","insight":"泰国是中国品牌绝对统治级主场：2026 年中国品牌占据泰国电动车约 90% 份额（纯电达 90.4%），非中国品牌仅特斯拉、德系豪华及韩/日系占有约 10% 利基空间。","events":{"1":"EV3.0转向EV3.5，价格战下短暂观望","7":"25年底政策节点前集中上牌抢购","9":"奇瑞泰国工厂投产，中资占纯电90.4%"},"bev":[17.2,14.8,15.6,17.4,21.8,25.4,27.6,34.2,49.5,48.0,54.2,55.3],"phev":[1.1,1.2,1.3,1.4,1.8,2.3,2.7,3.2,3.8,4.4,4.8,5.0],"total":[18.3,16.0,16.9,18.8,23.6,27.7,30.3,37.4,53.3,52.4,59.0,60.3],"brands":{"byd":[7.69,6.46,6.56,6.99,8.4,9.42,9.7,11.22,14.92,13.62,14.16,13.27],"mg":[2.75,2.34,2.4,2.59,3.16,3.6,3.89,4.74,6.66,6.46,7.18,7.24],"omoda_jaecoo":[0.37,0.58,0.88,1.28,1.98,2.77,3.59,5.11,8.26,9.08,11.31,12.66],"geely":[0.16,0.22,0.3,0.41,0.61,0.83,1.06,1.5,2.4,2.62,3.25,3.62],"gwm":[1.65,1.41,1.45,1.58,1.94,2.22,2.37,2.87,4.0,3.84,4.23,4.22],"gac_aion":[1.65,1.5,1.66,1.92,2.5,3.05,3.33,4.11,5.86,5.76,6.49,6.63],"deepal":[1.28,1.22,1.39,1.65,2.22,2.77,3.03,3.74,5.33,5.24,5.9,6.03],"zeekr_lynk":[0.0,0.07,0.12,0.23,0.38,0.55,0.6,0.75,1.08,1.06,1.17,1.2],"xpeng":[0.0,0.06,0.14,0.23,0.38,0.55,0.66,0.87,1.33,1.4,1.67,1.81],"denza":[0.0,0.06,0.14,0.23,0.38,0.55,0.66,0.87,1.33,1.4,1.67,1.81],"others_ev":[2.75,2.08,1.86,1.69,1.65,1.39,1.41,1.62,2.13,1.92,1.97,1.81]},"nonCnTotal":[3.0,2.8,3.0,3.2,4.5,5.0,5.5,6.0,6.0,6.0,6.4,6.6],"nonCn":{"bmw_grp":[0.54,0.5,0.54,0.58,0.81,0.9,0.98,1.06,1.05,1.04,1.1,1.12],"tesla":[1.08,0.97,1.01,1.04,1.4,1.5,1.63,1.76,1.74,1.72,1.81,1.85],"hyundai_kia":[0.42,0.4,0.44,0.49,0.7,0.8,0.9,1.0,1.02,1.04,1.13,1.19],"mercedes":[0.48,0.44,0.47,0.49,0.68,0.75,0.82,0.88,0.87,0.86,0.91,0.92],"toyota_jp":[0.24,0.25,0.29,0.33,0.5,0.6,0.69,0.78,0.81,0.84,0.93,0.99],"other_intl":[0.24,0.24,0.25,0.27,0.41,0.45,0.48,0.52,0.51,0.5,0.52,0.53]}},{"id":"other_asean","name":"东南亚其他市场（印尼/马来/新/菲）","en":"Indonesia, Malaysia, Singapore & Philippines","region":"asean","tag":"东盟·第二增长曲线爆发","insight":"中国品牌在印尼、马来西亚、新加坡与菲律宾电动车市占率稳步升至近 80%；外资主要对手为现代起亚（印尼建厂）、特斯拉（新加坡/马来）及加速出海东盟的越南 VinFast。","events":{"2":"比亚迪在印尼、新加坡、菲律宾全面交付","7":"印尼/马来免税窗口到期前集中出货","10":"印尼单月BEV超1.7万辆，奇瑞与比亚迪领跑"},"bev":[11.4,15.2,18.6,21.8,28.5,36.4,42.8,52.3,62.0,74.5,86.2,92.3],"phev":[0.8,1.1,1.4,1.7,2.4,3.2,4.2,5.2,6.2,7.4,8.0,8.4],"total":[12.2,16.3,20.0,23.5,30.9,39.6,47.0,57.5,68.2,81.9,94.2,100.7],"brands":{"byd":[4.15,5.71,7.2,8.7,11.74,15.44,18.02,21.66,25.23,29.76,33.6,35.24],"mg":[0.85,1.08,1.24,1.36,1.67,1.98,2.27,2.68,3.07,3.55,3.93,4.03],"omoda_jaecoo":[0.37,0.62,0.92,1.27,1.92,2.77,3.53,4.6,5.8,7.37,8.95,10.07],"geely":[0.24,0.46,0.72,1.03,1.61,2.38,3.06,4.02,5.12,6.55,8.01,9.06],"chery":[1.34,1.83,2.28,2.73,3.65,4.75,5.8,7.28,8.87,10.92,12.87,14.1],"gwm":[0.37,0.46,0.52,0.56,0.68,0.79,0.94,1.15,1.36,1.64,1.88,2.01],"gac_aion":[0.37,0.59,0.84,1.13,1.67,2.38,2.82,3.45,4.09,4.91,5.65,6.04],"deepal":[0.0,0.0,0.08,0.14,0.24,0.4,0.49,0.69,0.85,1.1,1.33,1.51],"wuling":[3.9,4.76,5.28,5.55,6.43,7.13,8.15,9.58,10.91,12.56,13.82,14.1],"denza":[0.0,0.07,0.16,0.28,0.49,0.79,1.02,1.34,1.71,2.18,2.67,3.02],"others_ev":[0.61,0.72,0.76,0.75,0.8,0.79,0.9,1.05,1.19,1.36,1.49,1.52]},"nonCnTotal":[5.4,6.2,6.8,7.6,10.5,12.5,14.0,16.0,18.5,21.5,24.0,26.0],"nonCn":{"bmw_grp":[0.49,0.55,0.58,0.64,0.86,1.0,1.12,1.28,1.48,1.72,1.92,2.08],"tesla":[1.3,1.49,1.63,1.82,2.52,3.0,3.34,3.79,4.35,5.02,5.56,5.98],"hyundai_kia":[2.27,2.5,2.64,2.83,3.74,4.25,4.62,5.12,5.74,6.45,6.96,7.28],"mercedes":[0.27,0.31,0.34,0.38,0.53,0.62,0.68,0.75,0.83,0.93,1.0,1.04],"toyota_jp":[0.54,0.63,0.71,0.81,1.13,1.38,1.59,1.87,2.22,2.65,3.04,3.38],"vinfast":[0.32,0.47,0.63,0.82,1.3,1.75,2.1,2.56,3.15,3.87,4.56,5.2],"other_intl":[0.21,0.25,0.27,0.3,0.42,0.5,0.55,0.63,0.73,0.86,0.96,1.04]}},{"id":"brazil","name":"巴西","en":"Brazil","region":"latam","tag":"拉美·最大新兴单国市场","insight":"中国品牌主导巴西约 80% 电动车市场；随着巴西恢复进口关税并推动本土化，通用/雪佛兰（含与上汽合资架构导入车型）、Stellantis 与雷诺在 2026 年加大本地电动化反击。","events":{"1":"2024年7月关税上调前集中抢运冲峰","5":"2025年7月二次提税前单月创纪录","8":"比亚迪26Q1销量+73.7%，本地组装爬坡"},"bev":[13.8,22.4,15.6,17.2,18.5,24.6,22.4,26.5,29.8,34.6,36.4,39.2],"phev":[11.2,18.8,16.4,19.6,21.5,29.4,28.6,33.5,37.2,44.8,45.2,47.8],"total":[25.0,41.2,32.0,36.8,40.0,54.0,51.0,60.0,67.0,79.4,81.6,87.0],"brands":{"byd":[16.0,26.12,20.1,22.89,24.64,32.94,30.69,35.6,39.2,45.79,46.38,48.72],"mg":[0.0,0.08,0.13,0.22,0.32,0.54,0.68,1.0,1.34,1.85,2.18,2.61],"omoda_jaecoo":[0.0,0.16,0.26,0.44,0.64,1.08,1.19,1.6,2.01,2.65,2.99,3.48],"geely":[0.0,0.25,0.38,0.66,0.96,1.62,1.78,2.4,3.02,3.97,4.49,5.22],"leapmotor":[0.0,0.09,0.12,0.22,0.32,0.54,0.6,0.8,1.01,1.32,1.5,1.74],"chery":[2.5,4.04,3.07,3.46,3.68,4.86,4.5,5.2,5.7,6.62,6.66,6.96],"gwm":[5.25,8.4,6.34,7.07,7.44,9.72,8.92,10.2,11.05,12.7,12.65,13.05],"gac_aion":[0.0,0.25,0.38,0.66,0.96,1.62,1.7,2.2,2.68,3.44,3.81,4.35],"others_ev":[1.25,1.81,1.22,1.18,1.04,1.08,0.94,1.0,0.99,1.06,0.94,0.87]},"nonCnTotal":[5.4,6.6,6.2,6.8,9.2,11.4,11.6,12.8,16.5,19.5,21.0,23.0],"nonCn":{"vw_grp":[0.42,0.52,0.49,0.55,0.74,0.91,0.93,1.03,1.32,1.56,1.68,1.84],"bmw_grp":[0.76,0.9,0.82,0.87,1.14,1.37,1.35,1.45,1.81,2.08,2.17,2.3],"stellantis":[1.08,1.32,1.24,1.36,1.84,2.28,2.34,2.6,3.38,4.03,4.38,4.83],"renault_nissan":[1.19,1.37,1.22,1.25,1.58,1.82,1.82,1.96,2.48,2.86,3.01,3.22],"toyota_jp":[0.54,0.66,0.62,0.68,0.92,1.14,1.16,1.28,1.65,1.95,2.1,2.3],"gm_ford":[0.76,1.06,1.12,1.36,2.02,2.74,2.86,3.24,4.29,5.2,5.74,6.44],"other_intl":[0.65,0.77,0.69,0.73,0.96,1.14,1.14,1.24,1.57,1.82,1.92,2.07]}},{"id":"mexico_latam","name":"墨西哥及其他拉美（智利/哥伦比亚等）","en":"Mexico, Chile, Colombia, Costa Rica & Uruguay","region":"latam","tag":"拉美·关税冲击与区域扩散","insight":"尽管 2026 年初墨西哥加征 50% 关税令通用/福特与韩系短期受益，但凭借产品性价比及智利/哥伦比亚高增，中国品牌仍牢牢掌控墨西哥及泛拉美超 73% 的电动车销量。","events":{"7":"墨西哥50%关税生效前25Q4集中抢运","8":"2026年1月墨西哥50%关税落地，短期回落","10":"吉利在墨暴涨+智利/哥伦比亚高增带动反弹"},"bev":[6.8,8.6,10.4,12.2,14.2,18.8,22.5,29.5,21.4,27.6,32.8,36.2],"phev":[6.2,8.4,11.2,14.2,15.8,20.2,23.5,27.5,22.6,31.4,36.2,39.8],"total":[13.0,17.0,21.6,26.4,30.0,39.0,46.0,57.0,44.0,59.0,69.0,76.0],"brands":{"byd":[6.24,8.16,10.37,12.67,14.4,18.72,21.77,26.6,20.24,26.75,30.82,33.44],"mg":[2.6,3.2,3.8,4.33,4.56,5.46,6.29,7.6,5.72,7.47,8.51,9.12],"omoda_jaecoo":[0.65,0.92,1.25,1.64,1.98,2.73,3.22,3.99,3.08,4.13,4.83,5.32],"geely":[0.65,1.02,1.51,2.11,2.7,3.9,5.06,6.84,5.72,8.26,10.35,12.16],"chery":[1.3,1.67,2.07,2.48,2.76,3.51,4.06,4.94,3.74,4.92,5.63,6.08],"gwm":[0.65,0.85,1.08,1.32,1.5,1.95,2.22,2.66,1.98,2.56,2.88,3.04],"deepal":[0.26,0.37,0.52,0.69,0.84,1.17,1.46,1.9,1.54,2.16,2.64,3.04],"wuling":[0.26,0.31,0.35,0.37,0.36,0.39,0.5,0.67,0.55,0.79,0.98,1.14],"zeekr_lynk":[0.13,0.19,0.3,0.42,0.54,0.78,0.96,1.24,0.99,1.38,1.67,1.9],"others_ev":[0.26,0.31,0.35,0.37,0.36,0.39,0.46,0.56,0.44,0.58,0.69,0.76]},"nonCnTotal":[8.0,9.0,9.5,10.5,13.0,14.5,15.5,17.0,20.5,22.0,23.0,24.5],"nonCn":{"vw_grp":[0.72,0.81,0.85,0.94,1.17,1.3,1.4,1.53,1.84,1.98,2.07,2.21],"bmw_grp":[0.56,0.63,0.67,0.74,0.91,1.02,1.09,1.19,1.44,1.54,1.61,1.72],"tesla":[1.92,2.09,2.13,2.27,2.7,2.9,3.05,3.29,3.9,4.11,4.22,4.41],"hyundai_kia":[1.12,1.28,1.37,1.53,1.92,2.17,2.35,2.61,3.18,3.45,3.64,3.92],"renault_nissan":[1.28,1.42,1.48,1.62,1.98,2.17,2.3,2.49,2.97,3.15,3.26,3.43],"gm_ford":[1.92,2.23,2.43,2.77,3.54,4.06,4.39,4.87,5.95,6.45,6.82,7.35],"other_intl":[0.48,0.54,0.57,0.63,0.78,0.88,0.92,1.02,1.22,1.32,1.38,1.46]}},{"id":"anz","name":"澳大利亚与新西兰","en":"Australia & New Zealand","region":"oceania","tag":"大洋洲·零关税全品类爆发","insight":"澳新上演“中国阵营逆转大戏”：中国品牌在澳新电动车市占率从 2024 年的 37.5% 飙升至 2026 年的 65% 以上，强势超越特斯拉、现代起亚及三菱/丰田插混阵营。","events":{"4":"BYD Shark 6 插混皮卡引爆澳洲PHEV市场","9":"高油价叠加大批中国新品牌入澳，销量破纪录","11":"比亚迪澳洲10–11月连续破万，吉利暴增442%"},"bev":[9.2,10.6,10.4,11.8,12.4,16.8,18.6,21.2,24.2,31.8,36.4,41.6],"phev":[0.9,1.2,1.7,2.2,5.6,8.8,10.2,11.4,13.2,17.4,19.2,21.2],"total":[10.1,11.8,12.1,14.0,18.0,25.6,28.8,32.6,37.4,49.2,55.6,62.8],"brands":{"byd":[4.44,5.31,5.57,6.58,8.64,12.54,13.92,15.54,17.58,22.8,25.39,28.26],"mg":[3.23,3.42,3.15,3.22,3.6,4.35,4.7,5.11,5.61,7.05,7.6,8.16],"omoda_jaecoo":[0.2,0.28,0.34,0.45,0.65,1.02,1.2,1.41,1.68,2.3,2.69,3.14],"geely":[0.0,0.17,0.34,0.59,1.01,1.79,2.3,2.93,3.74,5.41,6.67,8.16],"leapmotor":[0.0,0.05,0.1,0.17,0.29,0.51,0.62,0.76,0.94,1.31,1.58,1.88],"gwm":[0.91,1.01,0.99,1.09,1.33,1.79,1.97,2.17,2.43,3.12,3.43,3.77],"deepal":[0.0,0.09,0.19,0.34,0.58,1.02,1.2,1.41,1.68,2.3,2.69,3.14],"zeekr_lynk":[0.11,0.17,0.22,0.31,0.47,0.77,0.91,1.09,1.31,1.8,2.13,2.51],"xpeng":[0.0,0.05,0.09,0.17,0.29,0.51,0.6,0.71,0.84,1.15,1.34,1.57],"polestar":[0.71,0.73,0.65,0.64,0.68,0.77,0.79,0.82,0.84,0.98,0.97,0.94],"maxus_im":[0.3,0.32,0.29,0.29,0.32,0.38,0.43,0.49,0.56,0.74,0.83,0.94],"others_ev":[0.2,0.2,0.17,0.15,0.14,0.15,0.16,0.16,0.19,0.24,0.28,0.33]},"nonCnTotal":[21.0,20.5,19.0,19.5,20.0,22.0,22.0,23.0,24.5,27.0,28.5,30.0],"nonCn":{"vw_grp":[1.05,1.07,1.03,1.09,1.16,1.32,1.32,1.38,1.47,1.62,1.71,1.8],"bmw_grp":[1.68,1.64,1.52,1.56,1.6,1.76,1.76,1.84,1.96,2.16,2.28,2.4],"tesla":[10.08,9.39,8.28,8.07,7.84,8.14,8.03,8.28,8.7,9.45,9.83,10.2],"hyundai_kia":[3.78,3.94,3.88,4.21,4.56,5.28,5.35,5.67,6.12,6.84,7.31,7.8],"toyota_jp":[2.73,2.79,2.7,2.89,3.08,3.52,3.56,3.76,4.04,4.5,4.8,5.1],"gm_ford":[0.63,0.64,0.64,0.7,0.76,0.88,0.88,0.92,0.98,1.08,1.14,1.2],"other_intl":[1.05,1.03,0.95,0.98,1.0,1.1,1.1,1.15,1.23,1.35,1.43,1.5]}},{"id":"mena_israel","name":"中东与以色列","en":"UAE, Israel, Jordan & Saudi Arabia","region":"mena_cis","tag":"中东·阿联酋枢纽与以色列高渗透","insight":"中国品牌在中东及以色列电动车市占率稳步扩至 72%；非中国阵营主要由特斯拉（阿联酋/约旦/以色列）与现代起亚（以色列强盘）支撑。","events":{"3":"以色列购置税上调前年末集中交付","8":"以色列2月中国品牌全车市份额达41.4%","9":"中东冲突引发26Q2运价与物流短期扰动"},"bev":[14.2,16.4,17.8,23.6,23.2,26.8,29.4,35.6,38.4,35.2,43.8,49.6],"phev":[3.8,4.4,5.2,6.6,9.4,11.6,13.2,15.8,22.6,24.8,30.2,33.4],"total":[18.0,20.8,23.0,30.2,32.6,38.4,42.6,51.4,61.0,60.0,74.0,83.0],"brands":{"byd":[7.02,7.99,8.69,11.23,11.93,13.82,15.12,17.99,21.04,20.4,24.79,27.39],"mg":[2.7,3.0,3.17,3.99,4.11,4.61,5.04,6.0,7.01,6.8,8.26,9.13],"omoda_jaecoo":[0.54,0.71,0.87,1.27,1.5,1.92,2.2,2.74,3.35,3.4,4.32,4.98],"geely":[1.98,2.25,2.44,3.14,3.33,3.84,4.33,5.31,6.41,6.4,8.02,9.13],"chery":[2.52,3.0,3.4,4.59,5.09,6.14,6.89,8.4,10.07,10.0,12.46,14.11],"gac_aion":[0.36,0.42,0.46,0.61,0.63,0.78,0.89,1.11,1.37,1.4,1.78,2.07],"deepal":[0.18,0.26,0.43,0.66,0.85,1.15,1.31,1.63,1.98,2.0,2.53,2.91],"zeekr_lynk":[1.08,1.25,1.38,1.81,1.96,2.3,2.56,3.08,3.66,3.6,4.44,4.98],"xpeng":[0.72,0.92,1.1,1.57,1.83,2.3,2.63,3.26,3.97,4.0,5.06,5.81],"others_ev":[0.9,1.0,1.06,1.33,1.37,1.54,1.63,1.88,2.14,2.0,2.34,2.49]},"nonCnTotal":[12.0,13.0,13.0,15.0,17.0,18.0,19.0,21.0,25.0,26.0,28.0,31.0],"nonCn":{"vw_grp":[1.44,1.59,1.61,1.89,2.18,2.34,2.5,2.8,3.38,3.55,3.87,4.34],"bmw_grp":[0.96,1.04,1.04,1.2,1.36,1.44,1.52,1.68,2.0,2.08,2.24,2.48],"tesla":[3.84,4.06,3.95,4.44,4.9,5.04,5.26,5.74,6.75,6.93,7.37,8.06],"hyundai_kia":[3.36,3.67,3.69,4.29,4.9,5.22,5.51,6.09,7.25,7.54,8.12,8.99],"mercedes":[0.72,0.78,0.78,0.9,1.02,1.08,1.14,1.26,1.5,1.56,1.68,1.86],"toyota_jp":[1.2,1.33,1.35,1.59,1.84,1.98,2.12,2.38,2.88,3.03,3.31,3.72],"other_intl":[0.48,0.53,0.58,0.69,0.8,0.9,0.95,1.05,1.24,1.31,1.41,1.55]}},{"id":"central_asia_cis","name":"中亚与独联体（乌兹别克/哈萨克/俄等）","en":"Uzbekistan, Kazakhstan & CIS","region":"mena_cis","tag":"欧亚·中亚本土化接棒增量","insight":"中国品牌在中亚与独联体占据约 87% 压倒性新能源份额，非中国品牌主要为哈萨克斯坦的现代起亚及经由平行渠道进入的德系/特斯拉车型。","events":{"2":"比亚迪乌兹别克斯坦工厂投产交付","4":"俄罗斯报废税上调导致平行/整车出口阶段消化","9":"哈萨克斯坦新能源5倍激增，中亚主导增量"},"bev":[9.4,11.6,13.8,14.2,14.8,16.2,20.4,22.6,24.8,28.4,32.6,35.2],"phev":[5.6,6.8,7.4,7.2,10.2,11.4,13.6,14.8,16.4,18.8,20.4,21.4],"total":[15.0,18.4,21.2,21.4,25.0,27.6,34.0,37.4,41.2,47.2,53.0,56.6],"brands":{"byd":[5.1,6.37,7.46,7.66,9.1,10.21,12.58,13.84,15.24,17.46,19.61,20.94],"omoda_jaecoo":[0.45,0.58,0.72,0.78,0.95,1.11,1.41,1.62,1.85,2.21,2.56,2.83],"geely":[2.1,2.61,3.05,3.12,3.7,4.14,5.16,5.73,6.39,7.39,8.39,9.06],"chery":[2.1,2.58,2.97,3.0,3.5,3.86,4.76,5.24,5.77,6.61,7.42,7.92],"gwm":[1.05,1.25,1.4,1.37,1.55,1.66,2.04,2.24,2.47,2.83,3.18,3.4],"deepal":[0.6,0.81,1.02,1.11,1.4,1.66,2.1,2.37,2.68,3.15,3.62,3.96],"zeekr_lynk":[1.8,2.1,2.29,2.18,2.4,2.48,3.0,3.24,3.5,3.93,4.33,4.53],"others_ev":[1.8,2.1,2.29,2.18,2.4,2.48,2.95,3.12,3.3,3.62,3.89,3.96]},"nonCnTotal":[3.0,3.4,3.6,4.0,4.8,5.0,5.4,5.8,6.8,7.2,7.8,8.2],"nonCn":{"vw_grp":[0.72,0.8,0.84,0.91,1.08,1.1,1.18,1.26,1.46,1.54,1.65,1.72],"bmw_grp":[0.42,0.48,0.5,0.56,0.67,0.7,0.76,0.81,0.95,1.01,1.09,1.15],"tesla":[0.42,0.48,0.5,0.56,0.67,0.7,0.76,0.81,0.95,1.01,1.09,1.15],"hyundai_kia":[0.84,0.97,1.04,1.17,1.42,1.5,1.63,1.76,2.07,2.21,2.41,2.54],"mercedes":[0.24,0.26,0.29,0.32,0.38,0.4,0.42,0.46,0.55,0.57,0.62,0.66],"other_intl":[0.36,0.41,0.43,0.48,0.58,0.6,0.65,0.7,0.82,0.86,0.94,0.98]}}]};
 
+    const CN_RED = '#ef4444';
     const QUARTERS = RAW.quarters;
     const OEMS = RAW.oems;
     const BRANDS = RAW.brands;
+    const NON_CN = RAW.nonCnPlayers;
     const MARKETS = RAW.markets;
 
     const OEM_MAP = Object.fromEntries(OEMS.map(o => [o.id, o]));
     const BRAND_MAP = Object.fromEntries(BRANDS.map(b => [b.id, b]));
+    const NON_CN_MAP = Object.fromEntries(NON_CN.map(p => [p.id, p]));
     const MARKET_MAP = Object.fromEntries(MARKETS.map(m => [m.id, m]));
 
     const REGIONS = [
@@ -345,11 +397,27 @@
       { id: 'asean',    name: '东南亚区域',   short: '东南亚',   color: '#10b981' },
       { id: 'latam',    name: '拉丁美洲区域', short: '拉丁美洲', color: '#f59e0b' },
       { id: 'oceania',  name: '大洋洲区域',   short: '澳新',     color: '#8b5cf6' },
-      { id: 'mena_cis', name: '中东与欧亚',   short: '中东欧亚', color: '#ec4899' },
+      { id: 'mena_cis', name: '中东与欧亚',   short: '中东欧亚', color: '#06b6d4' },
     ];
     const REGION_MAP = Object.fromEntries(REGIONS.map(r => [r.id, r]));
 
-    // Precompute OEM series per market
+    function sumSlice(arr, a, b) {
+      let s = 0;
+      for (let i = a; i < b; i++) s += arr[i];
+      return +s.toFixed(1);
+    }
+    function pct(cur, prev) {
+      if (prev <= 0.01) return cur > 0 ? 999 : 0;
+      return ((cur - prev) / prev) * 100;
+    }
+    function fmtPct(v) {
+      if (v > 500) return '>+500%';
+      return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+    }
+    function fmtWan(k) { return (k / 10).toFixed(1) + ' 万辆'; }
+    function fmtK(k) { return k >= 100 ? k.toFixed(0) : k.toFixed(1); }
+
+    // Precompute Market aggregations
     MARKETS.forEach(m => {
       m.oems = {};
       OEMS.forEach(o => { m.oems[o.id] = new Array(12).fill(0); });
@@ -357,14 +425,22 @@
         const oid = BRAND_MAP[bid].oem;
         for (let q = 0; q < 12; q++) m.oems[oid][q] = +(m.oems[oid][q] + arr[q]).toFixed(2);
       });
+      m.allTotal = m.total.map((v, q) => +(v + m.nonCnTotal[q]).toFixed(2));
       m.y2024 = sumSlice(m.total, 0, 4);
       m.y2025 = sumSlice(m.total, 4, 8);
       m.y2026 = sumSlice(m.total, 8, 12);
       m.yoy26 = pct(m.y2026, m.y2025);
+      m.allY24 = sumSlice(m.allTotal, 0, 4);
+      m.allY25 = sumSlice(m.allTotal, 4, 8);
+      m.allY26 = sumSlice(m.allTotal, 8, 12);
+      m.cnShare24 = (m.y2024 / m.allY24) * 100;
+      m.cnShare25 = (m.y2025 / m.allY25) * 100;
+      m.cnShare26 = (m.y2026 / m.allY26) * 100;
       m.maxQ = Math.max(...m.total);
+      m.maxAllQ = Math.max(...m.allTotal);
     });
 
-    // Precompute Brand aggregations across markets & regions
+    // Precompute Brand aggregations
     BRANDS.forEach(b => {
       b.total = new Array(12).fill(0);
       b.byRegion = {};
@@ -391,7 +467,7 @@
         .map(([mid]) => MARKET_MAP[mid].name.split('（')[0]);
     });
 
-    // Precompute OEM aggregations across sub-brands & regions
+    // Precompute Chinese OEM aggregations
     OEMS.forEach(o => {
       o.brands = BRANDS.filter(b => b.oem === o.id);
       o.total = new Array(12).fill(0);
@@ -414,41 +490,64 @@
       o.maxQ = Math.max(...o.total);
     });
 
-    function sumSlice(arr, a, b) {
-      let s = 0;
-      for (let i = a; i < b; i++) s += arr[i];
-      return +s.toFixed(1);
-    }
-    function pct(cur, prev) {
-      if (prev <= 0.01) return cur > 0 ? 999 : 0;
-      return ((cur - prev) / prev) * 100;
-    }
-    function fmtPct(v) {
-      if (v > 500) return '>+500%';
-      return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
-    }
-    function fmtWan(k) {
-      return (k / 10).toFixed(1) + ' 万辆';
-    }
-    function fmtK(k) {
-      return k >= 100 ? k.toFixed(0) : k.toFixed(1);
-    }
+    // Precompute Combined Chinese Brands (Red) entity & Non-Chinese Competitor entities for Compare OEM view
+    const CN_COMBINED = {
+      id: 'cn_all', name: '中国品牌合计', short: '中国品牌合计', en: 'All Chinese EV Brands Combined',
+      color: CN_RED, isChina: true,
+      desc: '合并统计所有 16 个中国自主及中资控股新能源品牌（比亚迪、MG、奇瑞/Omoda/Jaecoo、吉利/极星/领克/极氪、长城、零跑、广汽埃安、长安深蓝、五菱、小鹏等）在海外 12 大主要市场的季度总销量。',
+      total: new Array(12).fill(0),
+      byRegion: Object.fromEntries(REGIONS.map(r => [r.id, new Array(12).fill(0)]))
+    };
+    MARKETS.forEach(m => {
+      for (let q = 0; q < 12; q++) {
+        CN_COMBINED.total[q] = +(CN_COMBINED.total[q] + m.total[q]).toFixed(2);
+        CN_COMBINED.byRegion[m.region][q] = +(CN_COMBINED.byRegion[m.region][q] + m.total[q]).toFixed(2);
+      }
+    });
+    CN_COMBINED.y2024 = sumSlice(CN_COMBINED.total, 0, 4);
+    CN_COMBINED.y2025 = sumSlice(CN_COMBINED.total, 4, 8);
+    CN_COMBINED.y2026 = sumSlice(CN_COMBINED.total, 8, 12);
+    CN_COMBINED.yoy26 = pct(CN_COMBINED.y2026, CN_COMBINED.y2025);
+    CN_COMBINED.maxQ = Math.max(...CN_COMBINED.total);
 
-    // State
+    NON_CN.forEach(p => {
+      p.total = new Array(12).fill(0);
+      p.byRegion = Object.fromEntries(REGIONS.map(r => [r.id, new Array(12).fill(0)]));
+      p.byMarket26 = {};
+      MARKETS.forEach(m => {
+        const arr = m.nonCn[p.id];
+        if (!arr) return;
+        for (let q = 0; q < 12; q++) {
+          p.total[q] = +(p.total[q] + arr[q]).toFixed(2);
+          p.byRegion[m.region][q] = +(p.byRegion[m.region][q] + arr[q]).toFixed(2);
+        }
+        p.byMarket26[m.id] = sumSlice(arr, 8, 12);
+      });
+      p.y2024 = sumSlice(p.total, 0, 4);
+      p.y2025 = sumSlice(p.total, 4, 8);
+      p.y2026 = sumSlice(p.total, 8, 12);
+      p.yoy26 = pct(p.y2026, p.y2025);
+      p.maxQ = Math.max(...p.total);
+      p.topMarkets = Object.entries(p.byMarket26)
+        .filter(([, v]) => v > 0.2)
+        .sort((a, c) => c[1] - a[1])
+        .slice(0, 3)
+        .map(([mid]) => MARKET_MAP[mid].name.split('（')[0]);
+    });
+
+    // App State
     const state = {
+      compareOthers: false,     // Master toggle: Chinese Brands (Red) vs Named Non-Chinese Brands/OEMs
+      compareMode: 'volume',    // 'volume' | 'share' (100% stacked share when compareOthers is ON)
       view: 'market',           // 'market' | 'brand' | 'oem'
-      // Market view options
       regionFilter: 'all',
       marketStack: 'oem',       // 'oem' | 'brand' | 'powertrain' | 'total'
-      focusEntity: 'all',       // 'all' | 'oem:<id>' | 'brand:<id>'
-      // Brand view options
+      focusEntity: 'all',
       brandOemFilter: 'all',
-      brandStack: 'region',     // 'region' | 'total'
-      // OEM view options
-      oemStack: 'subbrand',     // 'subbrand' | 'region' | 'total'
-      // Shared options
-      scale: 'auto',            // 'auto' | 'uniform'
-      sort: 'default',          // 'default' | 'vol2026' | 'growth'
+      brandStack: 'region',
+      oemStack: 'subbrand',
+      scale: 'auto',
+      sort: 'default',
       openTables: new Set()
     };
 
@@ -514,35 +613,48 @@
       return Math.ceil(val / 100) * 100;
     }
 
-    // Build reusable stacked/single area SVG for any series list: [{id, name, color, values:[12]}]
-    function buildAreaSVG(chartKey, seriesList, yMaxRaw, events) {
+    // Build stacked/single area SVG (supports both absolute volume and 100% share mode!)
+    function buildAreaSVG(chartKey, seriesList, yMaxRaw, events, isPercentMode) {
       const W = 540, H = 228;
-      const pad = { top: 20, right: 18, bottom: 30, left: 46 };
+      const pad = { top: 20, right: 18, bottom: 30, left: 48 };
       const plotW = W - pad.left - pad.right;
       const plotH = H - pad.top - pad.bottom;
 
-      const yMax = niceMax(Math.max(yMaxRaw, 0.5) * 1.12);
+      const totPerQ = new Array(12).fill(0);
+      seriesList.forEach(s => { for (let q = 0; q < 12; q++) totPerQ[q] += s.values[q]; });
+
+      const yMax = isPercentMode ? 100 : niceMax(Math.max(yMaxRaw, 0.5) * 1.12);
       const xAt = i => pad.left + (i / (QUARTERS.length - 1)) * plotW;
       const yAt = v => pad.top + plotH - (v / yMax) * plotH;
       const baseY = pad.top + plotH;
 
-      // Compute cumulative stacks bottom-to-top
       const cumLayers = [];
       let prev = new Array(12).fill(0);
       seriesList.forEach(s => {
-        const next = prev.map((v, q) => +(v + s.values[q]).toFixed(3));
+        const next = prev.map((v, q) => {
+          const val = isPercentMode ? (totPerQ[q] > 0 ? (s.values[q] / totPerQ[q]) * 100 : 0) : s.values[q];
+          return +(v + val).toFixed(3);
+        });
         cumLayers.push({ ...s, bottom: prev, top: next });
         prev = next;
       });
-      const totalArr = prev;
+      if (isPercentMode && cumLayers.length) {
+        cumLayers[cumLayers.length - 1].top = new Array(12).fill(100);
+      }
+      const plotTopArr = isPercentMode ? new Array(12).fill(100) : prev;
 
       const uid = `sg_${chartKey.replace(/[^a-zA-Z0-9_]/g, '_')}`;
-      const defsHtml = cumLayers.map((layer, idx) => `
-        <linearGradient id="${uid}_${idx}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${layer.color}" stop-opacity="${cumLayers.length === 1 ? '0.45' : '0.78'}" />
-          <stop offset="100%" stop-color="${layer.color}" stop-opacity="${cumLayers.length === 1 ? '0.06' : '0.32'}" />
-        </linearGradient>
-      `).join('');
+      const defsHtml = cumLayers.map((layer, idx) => {
+        const isCn = layer.id === 'cn_all';
+        const opTop = isCn ? '0.88' : (cumLayers.length === 1 ? '0.48' : '0.72');
+        const opBot = isCn ? '0.52' : (cumLayers.length === 1 ? '0.08' : '0.28');
+        return `
+          <linearGradient id="${uid}_${idx}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${layer.color}" stop-opacity="${opTop}" />
+            <stop offset="100%" stop-color="${layer.color}" stop-opacity="${opBot}" />
+          </linearGradient>
+        `;
+      }).join('');
 
       const areasHtml = cumLayers.map((layer, idx) => {
         const topPts = layer.top.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
@@ -550,16 +662,20 @@
         const areaD = monotoneAreaBetween(topPts, botPts);
         const strokeD = monotonePath(topPts);
         const isTop = idx === cumLayers.length - 1;
+        const isCn = layer.id === 'cn_all';
+        const sw = isCn ? 2.4 : (isTop ? 2.0 : 1.0);
         return `
           <path d="${areaD}" fill="url(#${uid}_${idx})" />
-          <path d="${strokeD}" fill="none" stroke="${layer.color}" stroke-width="${isTop ? 2.1 : 1.1}" opacity="${isTop ? 1 : 0.85}" stroke-linejoin="round" />
+          <path d="${strokeD}" fill="none" stroke="${layer.color}" stroke-width="${sw}" opacity="${isCn || isTop ? 1 : 0.85}" stroke-linejoin="round" />
         `;
       }).join('');
 
       const ticks = [0, 0.25, 0.5, 0.75, 1].map(f => yMax * f);
       const yGridHtml = ticks.map((t, idx) => {
         const y = yAt(t);
-        const label = t === 0 ? '0' : (t >= 10 || t % 1 === 0 ? `${Math.round(t)}k` : `${t.toFixed(1)}k`);
+        const label = isPercentMode
+          ? `${Math.round(t)}%`
+          : (t === 0 ? '0' : (t >= 10 || t % 1 === 0 ? `${Math.round(t)}k` : `${t.toFixed(1)}k`));
         return `
           <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}"
             stroke="var(--border)" stroke-width="${idx === 0 ? 1 : 0.75}" stroke-dasharray="${idx === 0 ? '' : '3 3'}" opacity="${idx === 0 ? 0.95 : 0.65}" />
@@ -573,10 +689,10 @@
       }).join('');
 
       const fX1 = xAt(10), fX2 = xAt(11);
-      const eventDots = Object.keys(events || {}).map(k => {
+      const eventDots = (!isPercentMode && events) ? Object.keys(events).map(k => {
         const idx = Number(k);
-        return `<circle cx="${xAt(idx).toFixed(1)}" cy="${yAt(totalArr[idx]).toFixed(1)}" r="4" fill="var(--card)" stroke="var(--warning)" stroke-width="2" />`;
-      }).join('');
+        return `<circle cx="${xAt(idx).toFixed(1)}" cy="${yAt(plotTopArr[idx]).toFixed(1)}" r="4" fill="var(--card)" stroke="var(--warning)" stroke-width="2" />`;
+      }).join('') : '';
 
       const showIdx = [0, 2, 4, 6, 8, 10, 11];
       const xLabelsHtml = showIdx.map(i => {
@@ -594,6 +710,10 @@
         return `<rect class="hit-col" style="cursor:crosshair;" data-key="${chartKey}" data-idx="${i}" x="${rx.toFixed(1)}" y="${pad.top}" width="${rw.toFixed(1)}" height="${plotH}" fill="transparent" />`;
       }).join('');
 
+      // For hover dot in percent mode, track the Chinese red boundary if present
+      const cnLayer = cumLayers.find(l => l.id === 'cn_all');
+      const dotColor = cnLayer ? CN_RED : (seriesList[seriesList.length - 1]?.color || '#0ea5e9');
+
       return `
         <svg viewBox="0 0 ${W} ${H}" class="chart-svg" data-key="${chartKey}">
           <defs>${defsHtml}</defs>
@@ -605,7 +725,7 @@
           ${eventDots}
           <g class="hover-layer" style="display:none;">
             <line class="hover-line" x1="0" y1="${pad.top}" x2="0" y2="${baseY}" stroke="var(--fg)" stroke-width="1" stroke-dasharray="3 2" opacity="0.55" />
-            <circle class="hover-dot" cx="0" cy="0" r="5" fill="${seriesList[seriesList.length - 1]?.color || '#0ea5e9'}" stroke="var(--card)" stroke-width="2" />
+            <circle class="hover-dot" cx="0" cy="0" r="5" fill="${dotColor}" stroke="var(--card)" stroke-width="2" />
           </g>
           ${xLabelsHtml}
           ${hitRects}
@@ -613,16 +733,45 @@
       `;
     }
 
-    // Registry for live tooltip lookups
     let CHART_REGISTRY = {};
 
     function getMarketSeries(m) {
-      // If user isolated a single brand or OEM in market view
+      // Compare Mode ON: Chinese Brands Merged (RED) at bottom + Specific Named Non-Chinese Competitors stacked above
+      if (state.compareOthers) {
+        const cnSeries = { id: 'cn_all', name: '中国品牌合计', color: CN_RED, values: m.total };
+        const rankedOther = Object.entries(m.nonCn)
+          .map(([pid, vals]) => ({
+            id: pid,
+            name: NON_CN_MAP[pid].short,
+            color: NON_CN_MAP[pid].color,
+            values: vals,
+            sum26: sumSlice(vals, 8, 12)
+          }))
+          .filter(x => sumSlice(x.values, 0, 12) > 0.05)
+          .sort((a, b) => b.sum26 - a.sum26);
+
+        // Keep top 6 named competitors (excluding generic other_intl if possible), merge tail into 其他外资
+        const named = rankedOther.filter(x => x.id !== 'other_intl');
+        const generic = rankedOther.find(x => x.id === 'other_intl');
+        const topNamed = named.slice(0, 6);
+        const tail = named.slice(6);
+        if (generic) tail.push(generic);
+        const list = [cnSeries, ...topNamed];
+        if (tail.length) {
+          const restVals = new Array(12).fill(0);
+          tail.forEach(r => { for (let q = 0; q < 12; q++) restVals[q] = +(restVals[q] + r.values[q]).toFixed(2); });
+          if (sumSlice(restVals, 0, 12) > 0.05) {
+            list.push({ id: 'other_intl', name: '其他外资', color: '#94a3b8', values: restVals });
+          }
+        }
+        return list;
+      }
+
+      // Chinese-only mode
       if (state.focusEntity.startsWith('brand:')) {
         const bid = state.focusEntity.slice(6);
         const b = BRAND_MAP[bid];
-        const vals = m.brands[bid] || new Array(12).fill(0);
-        return [{ id: bid, name: b.short, color: b.color, values: vals }];
+        return [{ id: bid, name: b.short, color: b.color, values: m.brands[bid] || new Array(12).fill(0) }];
       }
       if (state.focusEntity.startsWith('oem:')) {
         const oid = state.focusEntity.slice(4);
@@ -635,7 +784,6 @@
         }
         return [{ id: oid, name: o.name, color: o.color, values: m.oems[oid] || new Array(12).fill(0) }];
       }
-
       if (state.marketStack === 'total') {
         return [{ id: 'total', name: '电动车合计', color: '#0ea5e9', values: m.total }];
       }
@@ -646,7 +794,6 @@
         ];
       }
       if (state.marketStack === 'oem') {
-        // Top 5 OEMs in this market + others merged for clean visual clarity
         const ranked = OEMS
           .map(o => ({ id: o.id, name: o.name, color: o.color, values: m.oems[o.id], sum26: sumSlice(m.oems[o.id], 8, 12) }))
           .filter(x => sumSlice(x.values, 0, 12) > 0.05)
@@ -660,7 +807,6 @@
         }
         return top;
       }
-      // brand stack: top 6 brands in this market + others
       const rankedB = Object.entries(m.brands)
         .map(([bid, vals]) => ({ id: bid, name: BRAND_MAP[bid].short, color: BRAND_MAP[bid].color, values: vals, sum26: sumSlice(vals, 8, 12) }))
         .filter(x => sumSlice(x.values, 0, 12) > 0.05)
@@ -676,6 +822,60 @@
     }
 
     function renderKPIs(items, scopeTitle) {
+      if (state.compareOthers && state.view === 'market') {
+        const all24 = items.reduce((s, it) => s + it.m.allY24, 0);
+        const all25 = items.reduce((s, it) => s + it.m.allY25, 0);
+        const all26 = items.reduce((s, it) => s + it.m.allY26, 0);
+        const cn24 = items.reduce((s, it) => s + it.m.y2024, 0);
+        const cn25 = items.reduce((s, it) => s + it.m.y2025, 0);
+        const cn26 = items.reduce((s, it) => s + it.m.y2026, 0);
+        const nonCn26 = all26 - cn26;
+        const share24 = (cn24 / all24) * 100;
+        const share25 = (cn25 / all25) * 100;
+        const share26 = (cn26 / all26) * 100;
+
+        // Top non-Chinese competitor in this scope
+        const compTotals = {};
+        items.forEach(it => {
+          Object.entries(it.m.nonCn).forEach(([pid, arr]) => {
+            if (pid === 'other_intl') return;
+            compTotals[pid] = (compTotals[pid] || 0) + sumSlice(arr, 8, 12);
+          });
+        });
+        const topCompEntry = Object.entries(compTotals).sort((a, b) => b[1] - a[1])[0];
+        const topComp = topCompEntry ? NON_CN_MAP[topCompEntry[0]] : null;
+
+        document.getElementById('kpi-strip').innerHTML = `
+          <div class="card">
+            <div class="kpi-label">${scopeTitle} · 2026E 全市场电动车</div>
+            <div class="kpi-val">${fmtWan(all26)}</div>
+            <div class="kpi-sub">同比 ${fmtPct(pct(all26, all25))} · 2024: ${fmtWan(all24)}</div>
+          </div>
+          <div class="card" style="border-color: var(--cn-red-border);">
+            <div class="kpi-label text-cn-red" style="font-weight:700;">● 中国品牌合计（红色）2026E</div>
+            <div class="kpi-row">
+              <span class="kpi-val text-cn-red">${fmtWan(cn26)}</span>
+              <span class="text-cn-red" style="font-size:13px; font-weight:700;">占 ${share26.toFixed(1)}%</span>
+            </div>
+            <div class="kpi-sub">份额演进：24年 ${share24.toFixed(1)}% → 25年 ${share25.toFixed(1)}% → 26E ${share26.toFixed(1)}%</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">非中国外资/本土品牌合计 2026E</div>
+            <div class="kpi-row">
+              <span class="kpi-val">${fmtWan(nonCn26)}</span>
+              <span class="text-muted" style="font-size:12px; font-weight:600;">占 ${(100 - share26).toFixed(1)}%</span>
+            </div>
+            <div class="kpi-sub">同比 ${fmtPct(pct(nonCn26, all25 - cn25))}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">该区域最大非中国对手（2026E）</div>
+            <div class="kpi-val" style="font-size:18px; margin-top:6px;">${topComp ? topComp.short : '—'}</div>
+            <div class="kpi-sub">${topComp ? `${fmtWan(topCompEntry[1])} · 占全市场 ${(topCompEntry[1] / all26 * 100).toFixed(1)}%` : ''}</div>
+          </div>
+        `;
+        return;
+      }
+
       const tot24 = items.reduce((s, it) => s + it.y2024, 0);
       const tot25 = items.reduce((s, it) => s + it.y2025, 0);
       const tot26 = items.reduce((s, it) => s + it.y2026, 0);
@@ -723,6 +923,25 @@
       const subF = document.getElementById('sub-filters');
       const rightC = document.getElementById('right-controls');
       const legendEl = document.getElementById('legend-items');
+      const hintEl = document.getElementById('legend-hint');
+
+      // Update toggle banner & tab labels
+      const banner = document.getElementById('compare-toggle-bar');
+      banner.dataset.on = String(state.compareOthers);
+      banner.setAttribute('aria-checked', String(state.compareOthers));
+      const stTxt = document.getElementById('compare-state-text');
+      stTxt.textContent = state.compareOthers ? '已开启：中国(红) vs 其他品牌' : '仅看中国品牌';
+      stTxt.className = `switch-state-label ${state.compareOthers ? 'text-cn-red' : 'text-muted'}`;
+
+      document.getElementById('tab-sub-market').textContent = state.compareOthers
+        ? '12大海外市场全口径对比 · 中国品牌合计（红）vs 大众/特斯拉/Stellantis/现代起亚/宝马等'
+        : '欧5区 / 东盟2区 / 拉美2区 / 澳新 / 中东欧亚 · 支持按车厂/品牌/动力堆叠';
+      document.getElementById('tab-title-oem').textContent = state.compareOthers
+        ? '3. 按车厂阵营对比（13 张独立图）'
+        : '3. 按车厂集团（9 张独立图）';
+      document.getElementById('tab-sub-oem').textContent = state.compareOthers
+        ? '中国品牌合计（红色单卡）与大众集团、特斯拉、Stellantis、宝马、现代起亚等外资车厂同台对比'
+        : '比亚迪、上汽 SAIC、奇瑞、吉利控股、长城、零跑、广汽 GAC、长安等集团视角';
 
       if (state.view === 'market') {
         const regTabs = [
@@ -740,68 +959,97 @@
           state.regionFilter = b.dataset.reg; renderAll();
         }));
 
-        const entityOpts = [
-          `<option value="all" ${state.focusEntity === 'all' ? 'selected' : ''}>聚焦筛选：全部中国品牌</option>`,
-          `<optgroup label="按车厂集团聚焦">`,
-          ...OEMS.map(o => `<option value="oem:${o.id}" ${state.focusEntity === 'oem:' + o.id ? 'selected' : ''}>仅看车厂：${o.name}</option>`),
-          `</optgroup><optgroup label="按独立品牌聚焦">`,
-          ...BRANDS.map(b => `<option value="brand:${b.id}" ${state.focusEntity === 'brand:' + b.id ? 'selected' : ''}>仅看品牌：${b.name}</option>`),
-          `</optgroup>`
-        ].join('');
-
-        rightC.innerHTML = `
-          <div class="seg-group">
-            <button class="seg-btn" data-mstack="oem" data-active="${state.marketStack === 'oem'}">按车厂堆叠</button>
-            <button class="seg-btn" data-mstack="brand" data-active="${state.marketStack === 'brand'}">按品牌堆叠</button>
-            <button class="seg-btn" data-mstack="powertrain" data-active="${state.marketStack === 'powertrain'}">按动力堆叠</button>
-            <button class="seg-btn" data-mstack="total" data-active="${state.marketStack === 'total'}">总量</button>
-          </div>
-          <select id="focus-entity-sel" class="ctrl-select">${entityOpts}</select>
-          <div class="seg-group">
-            <button class="seg-btn" data-scale="auto" data-active="${state.scale === 'auto'}">独立纵轴</button>
-            <button class="seg-btn" data-scale="uniform" data-active="${state.scale === 'uniform'}">统一纵轴</button>
-          </div>
-          <select id="sort-sel" class="ctrl-select">
-            <option value="default" ${state.sort === 'default' ? 'selected' : ''}>按大区地理顺序</option>
-            <option value="vol2026" ${state.sort === 'vol2026' ? 'selected' : ''}>按 2026E 销量降序</option>
-            <option value="growth" ${state.sort === 'growth' ? 'selected' : ''}>按 2026E 同比增速降序</option>
-          </select>
-        `;
-
-        rightC.querySelectorAll('[data-mstack]').forEach(b => b.addEventListener('click', () => {
-          state.marketStack = b.dataset.mstack; renderAll();
-        }));
-        document.getElementById('focus-entity-sel').addEventListener('change', e => {
-          state.focusEntity = e.target.value; renderAll();
-        });
-
-        // Legend for market view
-        if (state.focusEntity.startsWith('brand:')) {
-          const b = BRAND_MAP[state.focusEntity.slice(6)];
-          legendEl.innerHTML = `<span class="legend-item"><span class="swatch" style="background:${b.color}"></span>聚焦品牌：${b.name}（所属：${OEM_MAP[b.oem].name}）</span>`;
-        } else if (state.focusEntity.startsWith('oem:')) {
-          const o = OEM_MAP[state.focusEntity.slice(4)];
-          legendEl.innerHTML = state.marketStack === 'brand'
-            ? o.brands.map(b => `<span class="legend-item"><span class="swatch" style="background:${b.color}"></span>${b.short}</span>`).join('')
-            : `<span class="legend-item"><span class="swatch" style="background:${o.color}"></span>聚焦车厂：${o.name}</span>`;
-        } else if (state.marketStack === 'powertrain') {
-          legendEl.innerHTML = `
-            <span class="legend-item"><span class="swatch" style="background:#0ea5e9"></span>纯电动 (BEV)</span>
-            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>插电混动/增程 (PHEV)</span>
+        if (state.compareOthers) {
+          rightC.innerHTML = `
+            <div class="seg-group">
+              <button class="seg-btn" data-cmode="volume" data-active="${state.compareMode === 'volume'}">绝对销量堆叠 (k)</button>
+              <button class="seg-btn" data-cmode="share" data-active="${state.compareMode === 'share'}">100% 市场份额堆叠</button>
+            </div>
+            ${state.compareMode === 'volume' ? `
+              <div class="seg-group">
+                <button class="seg-btn" data-scale="auto" data-active="${state.scale === 'auto'}">独立纵轴</button>
+                <button class="seg-btn" data-scale="uniform" data-active="${state.scale === 'uniform'}">统一纵轴</button>
+              </div>
+            ` : ''}
+            <select id="sort-sel" class="ctrl-select">
+              <option value="default" ${state.sort === 'default' ? 'selected' : ''}>按大区地理顺序</option>
+              <option value="cnShare" ${state.sort === 'cnShare' ? 'selected' : ''}>按 2026E 中国品牌份额降序</option>
+              <option value="vol2026" ${state.sort === 'vol2026' ? 'selected' : ''}>按 2026E 全市场规模降序</option>
+            </select>
           `;
-        } else if (state.marketStack === 'oem') {
-          legendEl.innerHTML = OEMS.map(o => `<span class="legend-item"><span class="swatch" style="background:${o.color}"></span>${o.name}</span>`).join('') +
-            `<span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>其他车厂</span>`;
-        } else if (state.marketStack === 'brand') {
-          legendEl.innerHTML = BRANDS.slice(0, 12).map(b => `<span class="legend-item"><span class="swatch" style="background:${b.color}"></span>${b.short}</span>`).join('') +
-            `<span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>其他品牌</span>`;
+          rightC.querySelectorAll('[data-cmode]').forEach(b => b.addEventListener('click', () => {
+            state.compareMode = b.dataset.cmode; renderAll();
+          }));
+          legendEl.innerHTML = `
+            <span class="legend-item" style="color:var(--cn-red); font-weight:700;"><span class="swatch" style="background:${CN_RED}"></span>中国品牌合计</span>
+            ${NON_CN.map(p => `<span class="legend-item"><span class="swatch" style="background:${p.color}"></span>${p.short}</span>`).join('')}
+          `;
+          hintEl.textContent = state.compareMode === 'share'
+            ? '100% 市占率堆叠视图：红色区域直观反映中国品牌份额攀升趋势'
+            : '悬停或点击节点查看中国品牌（红）与各外资/本土车厂单季明细 · 单位：千辆（k）';
         } else {
-          legendEl.innerHTML = `<span class="legend-item"><span class="swatch" style="background:#0ea5e9"></span>中国品牌电动车总销量 (BEV+PHEV)</span>`;
+          const entityOpts = [
+            `<option value="all" ${state.focusEntity === 'all' ? 'selected' : ''}>聚焦筛选：全部中国品牌</option>`,
+            `<optgroup label="按车厂集团聚焦">`,
+            ...OEMS.map(o => `<option value="oem:${o.id}" ${state.focusEntity === 'oem:' + o.id ? 'selected' : ''}>仅看车厂：${o.name}</option>`),
+            `</optgroup><optgroup label="按独立品牌聚焦">`,
+            ...BRANDS.map(b => `<option value="brand:${b.id}" ${state.focusEntity === 'brand:' + b.id ? 'selected' : ''}>仅看品牌：${b.name}</option>`),
+            `</optgroup>`
+          ].join('');
+
+          rightC.innerHTML = `
+            <div class="seg-group">
+              <button class="seg-btn" data-mstack="oem" data-active="${state.marketStack === 'oem'}">按车厂堆叠</button>
+              <button class="seg-btn" data-mstack="brand" data-active="${state.marketStack === 'brand'}">按品牌堆叠</button>
+              <button class="seg-btn" data-mstack="powertrain" data-active="${state.marketStack === 'powertrain'}">按动力堆叠</button>
+              <button class="seg-btn" data-mstack="total" data-active="${state.marketStack === 'total'}">总量</button>
+            </div>
+            <select id="focus-entity-sel" class="ctrl-select">${entityOpts}</select>
+            <div class="seg-group">
+              <button class="seg-btn" data-scale="auto" data-active="${state.scale === 'auto'}">独立纵轴</button>
+              <button class="seg-btn" data-scale="uniform" data-active="${state.scale === 'uniform'}">统一纵轴</button>
+            </div>
+            <select id="sort-sel" class="ctrl-select">
+              <option value="default" ${state.sort === 'default' ? 'selected' : ''}>按大区地理顺序</option>
+              <option value="vol2026" ${state.sort === 'vol2026' ? 'selected' : ''}>按 2026E 销量降序</option>
+              <option value="growth" ${state.sort === 'growth' ? 'selected' : ''}>按 2026E 同比增速降序</option>
+            </select>
+          `;
+          rightC.querySelectorAll('[data-mstack]').forEach(b => b.addEventListener('click', () => {
+            state.marketStack = b.dataset.mstack; renderAll();
+          }));
+          document.getElementById('focus-entity-sel').addEventListener('change', e => {
+            state.focusEntity = e.target.value; renderAll();
+          });
+
+          if (state.focusEntity.startsWith('brand:')) {
+            const b = BRAND_MAP[state.focusEntity.slice(6)];
+            legendEl.innerHTML = `<span class="legend-item"><span class="swatch" style="background:${b.color}"></span>聚焦品牌：${b.name}（所属：${OEM_MAP[b.oem].name}）</span>`;
+          } else if (state.focusEntity.startsWith('oem:')) {
+            const o = OEM_MAP[state.focusEntity.slice(4)];
+            legendEl.innerHTML = state.marketStack === 'brand'
+              ? o.brands.map(b => `<span class="legend-item"><span class="swatch" style="background:${b.color}"></span>${b.short}</span>`).join('')
+              : `<span class="legend-item"><span class="swatch" style="background:${o.color}"></span>聚焦车厂：${o.name}</span>`;
+          } else if (state.marketStack === 'powertrain') {
+            legendEl.innerHTML = `
+              <span class="legend-item"><span class="swatch" style="background:#0ea5e9"></span>纯电动 (BEV)</span>
+              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>插电混动/增程 (PHEV)</span>
+            `;
+          } else if (state.marketStack === 'oem') {
+            legendEl.innerHTML = OEMS.map(o => `<span class="legend-item"><span class="swatch" style="background:${o.color}"></span>${o.name}</span>`).join('') +
+              `<span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>其他车厂</span>`;
+          } else if (state.marketStack === 'brand') {
+            legendEl.innerHTML = BRANDS.slice(0, 12).map(b => `<span class="legend-item"><span class="swatch" style="background:${b.color}"></span>${b.short}</span>`).join('') +
+              `<span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>其他品牌</span>`;
+          } else {
+            legendEl.innerHTML = `<span class="legend-item"><span class="swatch" style="background:#0ea5e9"></span>中国品牌电动车总销量 (BEV+PHEV)</span>`;
+          }
+          hintEl.textContent = '悬停或点击节点查看季度明细 · 虚线区间为 2026 Q4E 推算 · 单位：千辆（k）';
         }
 
       } else if (state.view === 'brand') {
         const oemTabs = [
-          { id: 'all', label: '全部品牌 (16)' },
+          { id: 'all', label: '全部中国品牌 (16)' },
           ...OEMS.map(o => ({ id: o.id, label: `${o.name} (${o.brands.length})` }))
         ];
         subF.innerHTML = oemTabs.map(t => `
@@ -828,122 +1076,143 @@
         rightC.querySelectorAll('[data-bstack]').forEach(b => b.addEventListener('click', () => {
           state.brandStack = b.dataset.bstack; renderAll();
         }));
-
         legendEl.innerHTML = state.brandStack === 'region'
           ? REGIONS.map(r => `<span class="legend-item"><span class="swatch" style="background:${r.color}"></span>${r.short}</span>`).join('')
           : `<span class="legend-item"><span class="swatch" style="background:var(--primary)"></span>独立品牌海外 12 大市场合计销量</span>`;
+        hintEl.textContent = '悬停或点击节点查看季度明细 · 虚线区间为 2026 Q4E 推算 · 单位：千辆（k）';
 
       } else {
-        // OEM View
-        subF.innerHTML = `<span class="text-muted" style="font-size:12px;">展示 9 大中国车厂/汽车集团（如上汽集团 SAIC、比亚迪集团、奇瑞集团、吉利控股、广汽集团 GAC 等）过去三年海外销量走势：</span>`;
-        rightC.innerHTML = `
-          <div class="seg-group">
-            <button class="seg-btn" data-ostack="subbrand" data-active="${state.oemStack === 'subbrand'}">按旗下子品牌堆叠</button>
-            <button class="seg-btn" data-ostack="region" data-active="${state.oemStack === 'region'}">按海外大区堆叠</button>
-            <button class="seg-btn" data-ostack="total" data-active="${state.oemStack === 'total'}">集团总量</button>
-          </div>
-          <div class="seg-group">
-            <button class="seg-btn" data-scale="auto" data-active="${state.scale === 'auto'}">独立纵轴</button>
-            <button class="seg-btn" data-scale="uniform" data-active="${state.scale === 'uniform'}">统一纵轴</button>
-          </div>
-          <select id="sort-sel" class="ctrl-select">
-            <option value="default" ${state.sort === 'default' ? 'selected' : ''}>按 2026E 销量降序</option>
-            <option value="growth" ${state.sort === 'growth' ? 'selected' : ''}>按 2026E 同比增速降序</option>
-          </select>
-        `;
-        rightC.querySelectorAll('[data-ostack]').forEach(b => b.addEventListener('click', () => {
-          state.oemStack = b.dataset.ostack; renderAll();
-        }));
-
-        if (state.oemStack === 'region') {
-          legendEl.innerHTML = REGIONS.map(r => `<span class="legend-item"><span class="swatch" style="background:${r.color}"></span>${r.short}</span>`).join('');
-        } else if (state.oemStack === 'subbrand') {
-          legendEl.innerHTML = `<span class="text-muted">各车厂卡片内按其旗下独立品牌堆叠着色（如上汽集团 = MG 名爵 + 五菱 + 大通/智己），悬停图表查看各子品牌明细。</span>`;
+        // OEM View (supports both Chinese 9 OEMs AND Compare mode: Red China Combined vs 12 Named Non-Chinese OEMs!)
+        if (state.compareOthers) {
+          subF.innerHTML = `<span class="text-cn-red" style="font-size:12px; font-weight:700;">● 中外阵营车厂独立对比：中国品牌合并为红色单卡，与大众、特斯拉、Stellantis、宝马、现代起亚等外资/本土车厂逐一对照</span>`;
+          rightC.innerHTML = `
+            <div class="seg-group">
+              <button class="seg-btn" data-ostack="total" data-active="${state.oemStack !== 'region'}">阵营/车厂总量</button>
+              <button class="seg-btn" data-ostack="region" data-active="${state.oemStack === 'region'}">按海外大区堆叠</button>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn" data-scale="auto" data-active="${state.scale === 'auto'}">独立纵轴</button>
+              <button class="seg-btn" data-scale="uniform" data-active="${state.scale === 'uniform'}">统一纵轴</button>
+            </div>
+            <select id="sort-sel" class="ctrl-select">
+              <option value="default" ${state.sort === 'default' ? 'selected' : ''}>按 2026E 销量降序</option>
+              <option value="growth" ${state.sort === 'growth' ? 'selected' : ''}>按 2026E 同比增速降序</option>
+            </select>
+          `;
+          rightC.querySelectorAll('[data-ostack]').forEach(b => b.addEventListener('click', () => {
+            state.oemStack = b.dataset.ostack; renderAll();
+          }));
+          legendEl.innerHTML = state.oemStack === 'region'
+            ? REGIONS.map(r => `<span class="legend-item"><span class="swatch" style="background:${r.color}"></span>${r.short}</span>`).join('')
+            : `<span class="legend-item" style="color:var(--cn-red); font-weight:700;"><span class="swatch" style="background:${CN_RED}"></span>中国品牌合计（红色高亮）</span><span class="text-muted">vs 各非中国车厂集团（独立着色）</span>`;
         } else {
-          legendEl.innerHTML = `<span class="legend-item"><span class="swatch" style="background:var(--primary)"></span>车厂集团海外 12 大市场合计销量</span>`;
+          subF.innerHTML = `<span class="text-muted" style="font-size:12px;">展示 9 大中国车厂/汽车集团（如上汽集团 SAIC、比亚迪、奇瑞、吉利控股、广汽集团 GAC 等）海外走势：</span>`;
+          rightC.innerHTML = `
+            <div class="seg-group">
+              <button class="seg-btn" data-ostack="subbrand" data-active="${state.oemStack === 'subbrand'}">按旗下子品牌堆叠</button>
+              <button class="seg-btn" data-ostack="region" data-active="${state.oemStack === 'region'}">按海外大区堆叠</button>
+              <button class="seg-btn" data-ostack="total" data-active="${state.oemStack === 'total'}">集团总量</button>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn" data-scale="auto" data-active="${state.scale === 'auto'}">独立纵轴</button>
+              <button class="seg-btn" data-scale="uniform" data-active="${state.scale === 'uniform'}">统一纵轴</button>
+            </div>
+            <select id="sort-sel" class="ctrl-select">
+              <option value="default" ${state.sort === 'default' ? 'selected' : ''}>按 2026E 销量降序</option>
+              <option value="growth" ${state.sort === 'growth' ? 'selected' : ''}>按 2026E 同比增速降序</option>
+            </select>
+          `;
+          rightC.querySelectorAll('[data-ostack]').forEach(b => b.addEventListener('click', () => {
+            state.oemStack = b.dataset.ostack; renderAll();
+          }));
+          legendEl.innerHTML = state.oemStack === 'region'
+            ? REGIONS.map(r => `<span class="legend-item"><span class="swatch" style="background:${r.color}"></span>${r.short}</span>`).join('')
+            : (state.oemStack === 'subbrand'
+              ? `<span class="text-muted">各车厂卡片内按其旗下独立品牌堆叠着色（如上汽集团 = MG 名爵 + 五菱 + 大通/智己），悬停图表查看各子品牌明细。</span>`
+              : `<span class="legend-item"><span class="swatch" style="background:var(--primary)"></span>车厂集团海外 12 大市场合计销量</span>`);
         }
+        hintEl.textContent = '悬停或点击节点查看季度明细 · 虚线区间为 2026 Q4E 推算 · 单位：千辆（k）';
       }
 
-      // Shared right controls listeners
       rightC.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => {
         state.scale = b.dataset.scale; renderAll();
       }));
       const sortEl = document.getElementById('sort-sel');
-      if (sortEl) {
-        sortEl.addEventListener('change', e => { state.sort = e.target.value; renderAll(); });
-      }
+      if (sortEl) sortEl.addEventListener('change', e => { state.sort = e.target.value; renderAll(); });
     }
 
     function buildCardHTML(cfg) {
-      const { key, title, pill, sub, y24, y25, y26, yoy26, thirdLabel, thirdVal, seriesList, yMax, events, insight, q3Val, q3Yoy } = cfg;
+      const {
+        key, title, pill, pillRed, sub, statTop, statSub, statSubClass,
+        miniHtml, seriesList, yMax, events, insight, q3Val, q3Yoy,
+        isPercentMode, highlightRed, compareCnArr
+      } = cfg;
+
       const totArr = new Array(12).fill(0);
       seriesList.forEach(s => { for (let q = 0; q < 12; q++) totArr[q] = +(totArr[q] + s.values[q]).toFixed(2); });
 
-      CHART_REGISTRY[key] = { seriesList, totArr, yMax, events };
+      CHART_REGISTRY[key] = { seriesList, totArr, yMax, events, isPercentMode };
 
       const isOpen = state.openTables.has(key);
-      // Build compact quarterly table (top 3 series + total)
       const topCols = seriesList.slice(0, 3);
       const tblHead = `
         <tr>
           <th>季度</th>
-          ${topCols.map(c => `<th>${c.name}</th>`).join('')}
+          ${topCols.map(c => `<th ${c.id === 'cn_all' ? 'style="color:var(--cn-red);"' : ''}>${c.name}</th>`).join('')}
           ${seriesList.length > 3 ? '<th>其余</th>' : ''}
           <th>合计(k)</th>
-          <th>同比</th>
+          <th>${compareCnArr ? '中国份额' : '同比'}</th>
         </tr>
       `;
       const tblRows = QUARTERS.map((q, qi) => {
-        const yoy = qi >= 4 ? fmtPct(pct(totArr[qi], totArr[qi - 4])) : '—';
         const restVal = seriesList.slice(3).reduce((a, s) => a + s.values[qi], 0);
+        const lastCell = compareCnArr
+          ? `<td class="text-cn-red" style="font-weight:700;">${totArr[qi] > 0 ? ((compareCnArr[qi] / totArr[qi]) * 100).toFixed(1) + '%' : '—'}</td>`
+          : `<td class="${qi >= 4 ? (totArr[qi] >= totArr[qi - 4] ? 'text-success' : 'text-warning') : 'text-muted'}">${qi >= 4 ? fmtPct(pct(totArr[qi], totArr[qi - 4])) : '—'}</td>`;
         return `
           <tr ${qi === 11 ? 'style="font-weight:700;"' : ''}>
             <td>${q}</td>
-            ${topCols.map(c => `<td>${c.values[qi].toFixed(1)}</td>`).join('')}
+            ${topCols.map(c => `<td ${c.id === 'cn_all' ? 'style="color:var(--cn-red); font-weight:700;"' : ''}>${c.values[qi].toFixed(1)}</td>`).join('')}
             ${seriesList.length > 3 ? `<td>${restVal.toFixed(1)}</td>` : ''}
             <td style="font-weight:700;">${totArr[qi].toFixed(1)}</td>
-            <td class="${qi >= 4 ? (totArr[qi] >= totArr[qi - 4] ? 'text-success' : 'text-warning') : 'text-muted'}">${yoy}</td>
+            ${lastCell}
           </tr>
         `;
       }).join('');
 
-      // Inline mini legend for cards when stacking sub-brands or multiple series
+      const y26Tot = sumSlice(totArr, 8, 12);
       const cardLegend = seriesList.length > 1 ? `
-        <div style="display:flex; flex-wrap:wrap; gap:6px 10px; font-size:12px;">
+        <div style="display:flex; flex-wrap:wrap; gap:5px 10px; font-size:12px;">
           ${seriesList.map(s => {
             const s26 = sumSlice(s.values, 8, 12);
-            const share = y26 > 0.01 ? Math.round((s26 / y26) * 100) : 0;
-            return `<span class="legend-item" style="font-size:12px;"><span class="swatch" style="background:${s.color}"></span>${s.name} <span class="text-muted tabular">${share}%</span></span>`;
+            const share = y26Tot > 0.01 ? Math.round((s26 / y26Tot) * 100) : 0;
+            const isCn = s.id === 'cn_all';
+            return `<span class="legend-item" style="font-size:12px; ${isCn ? 'color:var(--cn-red); font-weight:700;' : ''}"><span class="swatch" style="background:${s.color}"></span>${s.name} <span class="${isCn ? 'text-cn-red' : 'text-muted'} tabular">${share}%</span></span>`;
           }).join('')}
         </div>
       ` : '';
 
       return `
-        <article class="chart-card" data-card="${key}">
+        <article class="chart-card ${highlightRed ? 'cn-highlight' : ''}" data-card="${key}">
           <div class="card-hdr">
             <div style="min-width:0;">
               <div class="card-title-row">
-                <h3 class="card-title">${title}</h3>
-                <span class="pill">${pill}</span>
+                <h3 class="card-title" ${highlightRed ? 'style="color:var(--cn-red);"' : ''}>${title}</h3>
+                <span class="pill ${pillRed ? 'pill-red' : ''}">${pill}</span>
               </div>
               <div class="card-sub">${sub}</div>
             </div>
             <div class="card-stat">
-              <div class="card-stat-main">2026E ${fmtWan(y26)}</div>
-              <div class="card-stat-yoy ${yoy26 >= 0 ? 'text-success' : 'text-warning'}">${fmtPct(yoy26)} YoY</div>
+              <div class="card-stat-main">${statTop}</div>
+              <div class="card-stat-yoy ${statSubClass}">${statSub}</div>
             </div>
           </div>
 
-          <div class="mini-stats">
-            <div><span class="text-muted">2024:</span> <strong>${fmtK(y24)}k</strong></div>
-            <div><span class="text-muted">2025:</span> <strong>${fmtK(y25)}k</strong></div>
-            <div style="text-align:right;"><span class="text-muted">${thirdLabel}:</span> <strong>${thirdVal}</strong></div>
-          </div>
-
+          <div class="mini-stats">${miniHtml}</div>
           ${cardLegend}
 
           <div class="chart-wrap">
-            ${buildAreaSVG(key, seriesList, yMax, events)}
+            ${buildAreaSVG(key, seriesList, yMax, events, isPercentMode)}
             <div class="tooltip-box" data-tooltip="${key}"></div>
           </div>
 
@@ -966,7 +1235,8 @@
 
     function renderMarketView() {
       let list = state.regionFilter === 'all' ? [...MARKETS] : MARKETS.filter(m => m.region === state.regionFilter);
-      // Compute active totals under focusEntity
+      const isPctMode = state.compareOthers && state.compareMode === 'share';
+
       const enriched = list.map(m => {
         const seriesList = getMarketSeries(m);
         const tot = new Array(12).fill(0);
@@ -978,16 +1248,46 @@
       const uniformMax = Math.max(...enriched.map(e => e.maxQ), 1);
 
       let scopeTitle = state.regionFilter === 'all' ? '12大海外市场' : REGION_MAP[state.regionFilter].name;
-      if (state.focusEntity.startsWith('brand:')) scopeTitle += ' · ' + BRAND_MAP[state.focusEntity.slice(6)].short;
-      else if (state.focusEntity.startsWith('oem:')) scopeTitle += ' · ' + OEM_MAP[state.focusEntity.slice(4)].name;
+      if (!state.compareOthers) {
+        if (state.focusEntity.startsWith('brand:')) scopeTitle += ' · ' + BRAND_MAP[state.focusEntity.slice(6)].short;
+        else if (state.focusEntity.startsWith('oem:')) scopeTitle += ' · ' + OEM_MAP[state.focusEntity.slice(4)].name;
+      }
       renderKPIs(enriched, scopeTitle);
 
       if (state.sort === 'vol2026') enriched.sort((a, b) => b.y2026 - a.y2026);
       else if (state.sort === 'growth') enriched.sort((a, b) => b.yoy26 - a.yoy26);
+      else if (state.sort === 'cnShare') enriched.sort((a, b) => b.m.cnShare26 - a.m.cnShare26);
 
       const container = document.getElementById('charts-container');
 
       const toCardCfg = e => {
+        if (state.compareOthers) {
+          return {
+            key: `cmp_${e.m.id}`,
+            title: e.m.name,
+            pill: `26E中国占 ${e.m.cnShare26.toFixed(1)}%`,
+            pillRed: true,
+            sub: `${e.m.en} · 全市场电动车（红=中国品牌合计 vs 外资/本土车厂）`,
+            statTop: `2026E 全场 ${fmtWan(e.m.allY26)}`,
+            statSub: `中国 ${fmtWan(e.m.y2026)}`,
+            statSubClass: 'text-cn-red',
+            miniHtml: `
+              <div><span class="text-muted">24中国占:</span> <strong class="text-cn-red">${e.m.cnShare24.toFixed(1)}%</strong></div>
+              <div><span class="text-muted">25中国占:</span> <strong class="text-cn-red">${e.m.cnShare25.toFixed(1)}%</strong></div>
+              <div style="text-align:right;"><span class="text-muted">26E中国占:</span> <strong class="text-cn-red">${e.m.cnShare26.toFixed(1)}%</strong></div>
+            `,
+            seriesList: e.seriesList,
+            yMax: state.scale === 'uniform' ? uniformMax : e.maxQ,
+            events: e.m.events,
+            insight: e.m.insight,
+            q3Val: e.total[10],
+            q3Yoy: pct(e.total[10], e.total[6]),
+            isPercentMode: isPctMode,
+            highlightRed: false,
+            compareCnArr: e.m.total
+          };
+        }
+
         const topBrand26 = Object.entries(e.m.brands)
           .map(([bid, arr]) => [bid, sumSlice(arr, 8, 12)])
           .sort((a, b) => b[1] - a[1])[0];
@@ -999,15 +1299,25 @@
           key: `mkt_${e.m.id}`,
           title: e.m.name,
           pill: e.m.tag,
+          pillRed: false,
           sub: e.m.en,
-          y24: e.y2024, y25: e.y2025, y26: e.y2026, yoy26: e.yoy26,
-          thirdLabel, thirdVal,
+          statTop: `2026E ${fmtWan(e.y2026)}`,
+          statSub: `${fmtPct(e.yoy26)} YoY`,
+          statSubClass: e.yoy26 >= 0 ? 'text-success' : 'text-warning',
+          miniHtml: `
+            <div><span class="text-muted">2024:</span> <strong>${fmtK(e.y2024)}k</strong></div>
+            <div><span class="text-muted">2025:</span> <strong>${fmtK(e.y2025)}k</strong></div>
+            <div style="text-align:right;"><span class="text-muted">${thirdLabel}:</span> <strong>${thirdVal}</strong></div>
+          `,
           seriesList: e.seriesList,
           yMax: state.scale === 'uniform' ? uniformMax : e.maxQ,
           events: state.focusEntity === 'all' ? e.m.events : null,
           insight: e.m.insight,
           q3Val: e.total[10],
-          q3Yoy: pct(e.total[10], e.total[6])
+          q3Yoy: pct(e.total[10], e.total[6]),
+          isPercentMode: false,
+          highlightRed: false,
+          compareCnArr: null
         };
       };
 
@@ -1016,6 +1326,10 @@
           const grp = enriched.filter(e => e.m.region === reg.id);
           const g26 = grp.reduce((s, e) => s + e.y2026, 0);
           const g25 = grp.reduce((s, e) => s + e.y2025, 0);
+          const gCn26 = grp.reduce((s, e) => s + e.m.y2026, 0);
+          const summaryRight = state.compareOthers
+            ? `2026E 全市场 <strong style="color:var(--fg);">${fmtWan(g26)}</strong> · <strong class="text-cn-red">中国品牌占 ${(gCn26 / g26 * 100).toFixed(1)}%</strong>`
+            : `2026E 合计 <strong style="color:var(--fg);">${fmtWan(g26)}</strong>（<span class="text-success" style="font-weight:600;">${fmtPct(pct(g26, g25))} YoY</span>）`;
           return `
             <section>
               <div class="section-hdr">
@@ -1023,9 +1337,7 @@
                   <h2 class="section-title">${reg.name}</h2>
                   <span class="pill">${grp.length} 个独立市场</span>
                 </div>
-                <div class="text-muted tabular" style="font-size:12px;">
-                  2026E 合计 <strong style="color:var(--fg);">${fmtWan(g26)}</strong>（<span class="text-success" style="font-weight:600;">${fmtPct(pct(g26, g25))} YoY</span>）
-                </div>
+                <div class="text-muted tabular" style="font-size:12px;">${summaryRight}</div>
               </div>
               <div class="charts-grid">
                 ${grp.map(e => buildCardHTML(toCardCfg(e))).join('')}
@@ -1043,9 +1355,8 @@
       if (state.sort === 'growth') list.sort((a, b) => b.yoy26 - a.yoy26);
       else list.sort((a, b) => b.y2026 - a.y2026);
 
-      const scopeTitle = state.brandOemFilter === 'all' ? '16个独立品牌合计' : OEM_MAP[state.brandOemFilter].name + '旗下品牌';
+      const scopeTitle = state.brandOemFilter === 'all' ? '16个中国独立品牌合计' : OEM_MAP[state.brandOemFilter].name + '旗下品牌';
       renderKPIs(list, scopeTitle);
-
       const uniformMax = Math.max(...list.map(b => b.maxQ), 1);
 
       document.getElementById('charts-container').innerHTML = `
@@ -1059,16 +1370,25 @@
               key: `brd_${b.id}`,
               title: b.name,
               pill: `所属：${oem.name}`,
+              pillRed: false,
               sub: `海外主力市场：${b.topMarkets.join('、') || '多区域布局'}`,
-              y24: b.y2024, y25: b.y2025, y26: b.y2026, yoy26: b.yoy26,
-              thirdLabel: '3年累计',
-              thirdVal: fmtWan(b.y2024 + b.y2025 + b.y2026),
+              statTop: `2026E ${fmtWan(b.y2026)}`,
+              statSub: `${fmtPct(b.yoy26)} YoY`,
+              statSubClass: b.yoy26 >= 0 ? 'text-success' : 'text-warning',
+              miniHtml: `
+                <div><span class="text-muted">2024:</span> <strong>${fmtK(b.y2024)}k</strong></div>
+                <div><span class="text-muted">2025:</span> <strong>${fmtK(b.y2025)}k</strong></div>
+                <div style="text-align:right;"><span class="text-muted">3年累计:</span> <strong>${fmtWan(b.y2024 + b.y2025 + b.y2026)}</strong></div>
+              `,
               seriesList,
               yMax: state.scale === 'uniform' ? uniformMax : b.maxQ,
               events: null,
               insight: b.desc,
               q3Val: b.total[10],
-              q3Yoy: pct(b.total[10], b.total[6])
+              q3Yoy: pct(b.total[10], b.total[6]),
+              isPercentMode: false,
+              highlightRed: false,
+              compareCnArr: null
             });
           }).join('')}
         </div>
@@ -1076,6 +1396,54 @@
     }
 
     function renderOemView() {
+      if (state.compareOthers) {
+        let list = [CN_COMBINED, ...NON_CN];
+        if (state.sort === 'growth') list.sort((a, b) => b.yoy26 - a.yoy26);
+        else list.sort((a, b) => b.y2026 - a.y2026);
+
+        renderKPIs(list, '海外12市场全阵营（中国合并 vs 外资车厂）');
+        const uniformMax = Math.max(...list.map(x => x.maxQ), 1);
+
+        document.getElementById('charts-container').innerHTML = `
+          <div class="charts-grid">
+            ${list.map(p => {
+              const isCn = Boolean(p.isChina);
+              const seriesList = state.oemStack === 'region'
+                ? REGIONS.map(r => ({ id: r.id, name: r.short, color: r.color, values: p.byRegion[r.id] })).filter(s => sumSlice(s.values, 0, 12) > 0.05)
+                : [{ id: isCn ? 'cn_all' : p.id, name: p.short, color: p.color, values: p.total }];
+              const subTxt = isCn
+                ? '合并全部 16 个中国自主及中资控股品牌（比亚迪、MG、奇瑞、吉利、长城、零跑、广汽、长安等）'
+                : `海外主力市场：${(p.topMarkets || []).join('、') || '多区域分布'}`;
+              return buildCardHTML({
+                key: `coem_${p.id}`,
+                title: p.name,
+                pill: isCn ? '中国阵营合计 · 红色' : '非中国品牌 / 车厂',
+                pillRed: isCn,
+                sub: subTxt,
+                statTop: `2026E ${fmtWan(p.y2026)}`,
+                statSub: `${fmtPct(p.yoy26)} YoY`,
+                statSubClass: isCn ? 'text-cn-red' : (p.yoy26 >= 0 ? 'text-success' : 'text-warning'),
+                miniHtml: `
+                  <div><span class="text-muted">2024:</span> <strong>${fmtK(p.y2024)}k</strong></div>
+                  <div><span class="text-muted">2025:</span> <strong>${fmtK(p.y2025)}k</strong></div>
+                  <div style="text-align:right;"><span class="text-muted">3年累计:</span> <strong>${fmtWan(p.y2024 + p.y2025 + p.y2026)}</strong></div>
+                `,
+                seriesList,
+                yMax: state.scale === 'uniform' ? uniformMax : p.maxQ,
+                events: null,
+                insight: p.desc,
+                q3Val: p.total[10],
+                q3Yoy: pct(p.total[10], p.total[6]),
+                isPercentMode: false,
+                highlightRed: isCn,
+                compareCnArr: null
+              });
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
       let list = [...OEMS];
       if (state.sort === 'growth') list.sort((a, b) => b.yoy26 - a.yoy26);
       else list.sort((a, b) => b.y2026 - a.y2026);
@@ -1098,21 +1466,29 @@
             } else {
               seriesList = [{ id: o.id, name: o.name, color: o.color, values: o.total }];
             }
-            const brandNames = o.brands.map(b => b.short).join(' + ');
             return buildCardHTML({
               key: `oem_${o.id}`,
               title: `${o.name} (${o.en})`,
               pill: `${o.brands.length} 个子品牌`,
-              sub: `包含品牌：${brandNames}`,
-              y24: o.y2024, y25: o.y2025, y26: o.y2026, yoy26: o.yoy26,
-              thirdLabel: '3年累计',
-              thirdVal: fmtWan(o.y2024 + o.y2025 + o.y2026),
+              pillRed: false,
+              sub: `包含品牌：${o.brands.map(b => b.short).join(' + ')}`,
+              statTop: `2026E ${fmtWan(o.y2026)}`,
+              statSub: `${fmtPct(o.yoy26)} YoY`,
+              statSubClass: o.yoy26 >= 0 ? 'text-success' : 'text-warning',
+              miniHtml: `
+                <div><span class="text-muted">2024:</span> <strong>${fmtK(o.y2024)}k</strong></div>
+                <div><span class="text-muted">2025:</span> <strong>${fmtK(o.y2025)}k</strong></div>
+                <div style="text-align:right;"><span class="text-muted">3年累计:</span> <strong>${fmtWan(o.y2024 + o.y2025 + o.y2026)}</strong></div>
+              `,
               seriesList,
               yMax: state.scale === 'uniform' ? uniformMax : o.maxQ,
               events: null,
               insight: o.desc,
               q3Val: o.total[10],
-              q3Yoy: pct(o.total[10], o.total[6])
+              q3Yoy: pct(o.total[10], o.total[6]),
+              isPercentMode: false,
+              highlightRed: false,
+              compareCnArr: null
             });
           }).join('')}
         </div>
@@ -1120,7 +1496,6 @@
     }
 
     function attachInteractions() {
-      // Table toggles
       document.querySelectorAll('[data-toggle]').forEach(btn => {
         btn.addEventListener('click', () => {
           const k = btn.dataset.toggle;
@@ -1132,7 +1507,6 @@
         });
       });
 
-      // SVG hover/click crosshair
       document.querySelectorAll('.hit-col').forEach(rect => {
         const showPoint = () => {
           const key = rect.dataset.key;
@@ -1143,13 +1517,24 @@
           const svg = rect.closest('svg');
           const tip = document.querySelector(`[data-tooltip="${key}"]`);
           const W = 540, H = 228;
-          const pad = { top: 20, right: 18, bottom: 30, left: 46 };
+          const pad = { top: 20, right: 18, bottom: 30, left: 48 };
           const plotW = W - pad.left - pad.right;
           const plotH = H - pad.top - pad.bottom;
-          const yMax = niceMax(Math.max(reg.yMax, 0.5) * 1.12);
 
           const x = pad.left + (idx / (QUARTERS.length - 1)) * plotW;
-          const y = pad.top + plotH - (reg.totArr[idx] / yMax) * plotH;
+          const tot = reg.totArr[idx];
+          let dotVal;
+          let yMax;
+          if (reg.isPercentMode) {
+            yMax = 100;
+            const cnS = reg.seriesList.find(s => s.id === 'cn_all');
+            dotVal = cnS && tot > 0 ? (cnS.values[idx] / tot) * 100 : 100;
+          } else {
+            yMax = niceMax(Math.max(reg.yMax, 0.5) * 1.12);
+            const cnS = reg.seriesList.find(s => s.id === 'cn_all');
+            dotVal = cnS ? cnS.values[idx] : tot;
+          }
+          const y = pad.top + plotH - (dotVal / yMax) * plotH;
 
           const layer = svg.querySelector('.hover-layer');
           layer.style.display = '';
@@ -1158,23 +1543,26 @@
           layer.querySelector('.hover-dot').setAttribute('cx', x.toFixed(1));
           layer.querySelector('.hover-dot').setAttribute('cy', y.toFixed(1));
 
-          const tot = reg.totArr[idx];
           const yoy = idx >= 4 ? fmtPct(pct(tot, reg.totArr[idx - 4])) : '—';
           const qoq = idx >= 1 ? fmtPct(pct(tot, reg.totArr[idx - 1])) : '—';
 
-          const rows = [...reg.seriesList]
-            .sort((a, b) => b.values[idx] - a.values[idx])
-            .filter(s => s.values[idx] > 0.01)
-            .slice(0, 7)
-            .map(s => {
-              const share = tot > 0.01 ? Math.round((s.values[idx] / tot) * 100) : 0;
-              return `
-                <div class="tip-row">
-                  <span class="tip-row-label"><span class="swatch" style="background:${s.color}"></span>${s.name}</span>
-                  <span><strong>${s.values[idx].toFixed(1)}k</strong> <span class="text-muted">(${share}%)</span></span>
-                </div>
-              `;
-            }).join('');
+          // Always pin cn_all at top of tooltip if present, then sort competitors descending
+          const cnRowItem = reg.seriesList.find(s => s.id === 'cn_all');
+          const othersSorted = reg.seriesList
+            .filter(s => s.id !== 'cn_all' && s.values[idx] > 0.01)
+            .sort((a, b) => b.values[idx] - a.values[idx]);
+          const orderedRows = cnRowItem ? [cnRowItem, ...othersSorted] : othersSorted;
+
+          const rowsHtml = orderedRows.slice(0, 8).map(s => {
+            const share = tot > 0.01 ? ((s.values[idx] / tot) * 100).toFixed(1) : '0.0';
+            const isCn = s.id === 'cn_all';
+            return `
+              <div class="tip-row" ${isCn ? 'style="color:var(--cn-red); font-weight:700;"' : ''}>
+                <span class="tip-row-label"><span class="swatch" style="background:${s.color}"></span>${s.name}</span>
+                <span><strong>${s.values[idx].toFixed(1)}k</strong> <span class="${isCn ? 'text-cn-red' : 'text-muted'}">(${share}%)</span></span>
+              </div>
+            `;
+          }).join('');
 
           const evHtml = reg.events && reg.events[String(idx)]
             ? `<div class="tip-event">★ ${reg.events[String(idx)]}</div>` : '';
@@ -1184,7 +1572,7 @@
               <span>${QUARTERS[idx]}</span>
               <span class="tabular">${tot.toFixed(1)} 千辆</span>
             </div>
-            ${rows || '<div class="text-muted">该季度无显著销量</div>'}
+            ${rowsHtml || '<div class="text-muted">该季度无显著销量</div>'}
             <div class="tip-meta">
               <span>同比 ${yoy}</span>
               <span>环比 ${qoq}</span>
@@ -1223,10 +1611,31 @@
       attachInteractions();
     }
 
+    // Master Compare Toggle handler
+    function toggleCompare() {
+      state.compareOthers = !state.compareOthers;
+      state.sort = 'default';
+      // If user turns compare ON while on Chinese-only Brand view, jump directly to Market view
+      if (state.compareOthers && state.view === 'brand') {
+        state.view = 'market';
+      }
+      renderAll();
+    }
+    const compareBar = document.getElementById('compare-toggle-bar');
+    compareBar.addEventListener('click', toggleCompare);
+    compareBar.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCompare(); }
+    });
+
+    // Main 3-View Tabs handler
     document.querySelectorAll('.view-tab').forEach(t => {
       t.addEventListener('click', () => {
         state.view = t.dataset.view;
         state.sort = 'default';
+        // Brand view is specifically for individual Chinese brands; turn compareOthers off cleanly
+        if (state.view === 'brand' && state.compareOthers) {
+          state.compareOthers = false;
+        }
         renderAll();
       });
     });
